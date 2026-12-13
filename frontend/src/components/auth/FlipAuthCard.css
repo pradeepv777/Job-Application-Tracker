@@ -1,0 +1,234 @@
+/*
+From Uiverse.io by andrew-demchenk0 - https://uiverse.io/andrew-demchenk0/afraid-cougar-9
+MIT License, Copyright (c) andrew-demchenk0 (A)
+*/
+
+.uiverse-wrapper {
+  --input-focus: #2d8cf0;
+  --font-color: #323232;
+  --font-color-sub: #666;
+  --bg-color: #fff;
+  --bg-color-alt: #666;
+  --main-color: #323232;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.uiverse-card-switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.uiverse-switch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 30px;
+  width: 300px;
+  min-height: 440px;
+}
+
+.uiverse-toggle {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.uiverse-slider {
+  box-sizing: border-box;
+  border-radius: 5px;
+  border: 2px solid var(--main-color);
+  box-shadow: 4px 4px var(--main-color);
+  position: relative;
+  cursor: pointer;
+  width: 50px;
+  height: 20px;
+  background-color: var(--bg-color);
+  transition: 0.3s;
+  flex-shrink: 0;
+}
+
+.uiverse-slider::before {
+  box-sizing: border-box;
+  position: absolute;
+  content: '';
+  height: 20px;
+  width: 20px;
+  border: 2px solid var(--main-color);
+  border-radius: 5px;
+  left: -2px;
+  bottom: 2px;
+  background-color: var(--bg-color);
+  box-shadow: 0 3px 0 var(--main-color);
+  transition: 0.3s;
+}
+
+.uiverse-card-side {
+  position: relative;
+  width: 50px;
+  height: 0;
+  margin-top: -50px;
+  margin-bottom: 22px;
+  pointer-events: none;
+}
+
+.uiverse-card-side::before {
+  position: absolute;
+  content: 'Log in';
+  left: -70px;
+  top: 0;
+  width: 60px;
+  text-align: right;
+  text-decoration: underline;
+  color: var(--font-color);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.uiverse-card-side::after {
+  position: absolute;
+  content: 'Sign up';
+  left: 65px;
+  top: 0;
+  width: 70px;
+  text-align: left;
+  text-decoration: none;
+  color: var(--font-color);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.uiverse-toggle:checked + .uiverse-slider {
+  background-color: var(--input-focus);
+}
+
+.uiverse-toggle:checked + .uiverse-slider::before {
+  transform: translateX(30px);
+}
+
+.uiverse-toggle:checked ~ .uiverse-card-side::before {
+  text-decoration: none;
+}
+
+.uiverse-toggle:checked ~ .uiverse-card-side::after {
+  text-decoration: underline;
+}
+
+.uiverse-flip-card__inner {
+  width: 300px;
+  min-height: 360px;
+  position: relative;
+  background-color: transparent;
+  perspective: 1000px;
+  text-align: center;
+  transition: transform 0.8s;
+  transform-style: preserve-3d;
+}
+
+.uiverse-toggle:checked ~ .uiverse-flip-card__inner {
+  transform: rotateY(180deg);
+}
+
+.uiverse-flip-card__front,
+.uiverse-flip-card__back {
+  width: 100%;
+  padding: 20px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  background: lightgrey;
+  gap: 16px;
+  border-radius: 5px;
+  border: 2px solid var(--main-color);
+  box-shadow: 4px 4px var(--main-color);
+}
+
+.uiverse-flip-card__back {
+  transform: rotateY(180deg);
+}
+
+.uiverse-flip-card__form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.uiverse-title {
+  margin: 12px 0 8px 0;
+  font-size: 25px;
+  font-weight: 900;
+  text-align: center;
+  color: var(--main-color);
+}
+
+.uiverse-flip-card__input {
+  width: 250px;
+  height: 40px;
+  border-radius: 5px;
+  border: 2px solid var(--main-color);
+  background-color: var(--bg-color);
+  box-shadow: 4px 4px var(--main-color);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--font-color);
+  padding: 5px 10px;
+  outline: none;
+}
+
+.uiverse-flip-card__input::placeholder {
+  color: var(--font-color-sub);
+  opacity: 0.8;
+}
+
+.uiverse-flip-card__input:focus {
+  border: 2px solid var(--input-focus);
+}
+
+.uiverse-flip-card__btn {
+  margin: 10px 0 12px 0;
+  width: 120px;
+  height: 40px;
+  border-radius: 5px;
+  border: 2px solid var(--main-color);
+  background-color: var(--bg-color);
+  box-shadow: 4px 4px var(--main-color);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--font-color);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.uiverse-flip-card__btn:active {
+  box-shadow: 0px 0px var(--main-color);
+  transform: translate(3px, 3px);
+}
+
+.uiverse-flip-card__btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.uiverse-form-error {
+  font-size: 12px;
+  font-weight: 600;
+  color: #b91c1c;
+  background: #ffe4e6;
+  border: 1px solid #323232;
+  border-radius: 4px;
+  padding: 6px 10px;
+  width: 250px;
+  text-align: left;
+}

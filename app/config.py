@@ -1,0 +1,41 @@
+from pydantic_settings import BaseSettings
+from pydantic import field_validator
+
+
+class Settings(BaseSettings):
+    # Database
+    DATABASE_URL: str
+
+    # PostgreSQL credentials — read by Docker Compose from .env directly.
+    # The app itself only uses DATABASE_URL; these are not referenced in code.
+    POSTGRES_USER: str = "postgres"
+    POSTGRES_PASSWORD: str = ""
+    POSTGRES_DB: str = "job_application_tracker"
+
+    # JWT
+    SECRET_KEY: str
+    ALGORITHM: str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int
+
+    # CORS
+    ALLOWED_ORIGINS: str = "http://localhost:5173"
+
+    # File uploads
+    UPLOAD_DIR: str = "uploads/resumes"
+
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def secret_key_must_be_strong(cls, v: str) -> str:
+        if len(v) < 32:
+            raise ValueError(
+                "SECRET_KEY must be at least 32 characters. "
+                "Generate one with: python -c \"import secrets; print(secrets.token_hex(32))\""
+            )
+        return v
+
+    class Config:
+        env_file = ".env"
+        case_sensitive = True
+
+
+settings = Settings()
