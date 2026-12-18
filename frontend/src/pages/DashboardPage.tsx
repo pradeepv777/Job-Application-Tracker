@@ -6,7 +6,7 @@ import { interviewsApi } from '../api/interviews';
 import { resumeApi } from '../api/resume';
 import { DashboardData } from '../types/dashboard';
 import { ApplicationCreate, ApplicationRead } from '../types/application';
-import { InterviewCreate } from '../types/interview';
+import { InterviewCreate, InterviewRead } from '../types/interview';
 import { StatCard } from '../components/ui/StatCard';
 import { Badge } from '../components/ui/Badge';
 import { StatusDistributionChart } from '../components/dashboard/StatusDistributionChart';
@@ -32,6 +32,7 @@ import {
 export const DashboardPage: React.FC = () => {
   const [data, setData] = useState<DashboardData | null>(null);
   const [recentApps, setRecentApps] = useState<ApplicationRead[]>([]);
+  const [nextInterview, setNextInterview] = useState<{ interview: InterviewRead; company: string } | null>(null);
   const [tableSearch, setTableSearch] = useState('');
   const [tableStatus, setTableStatus] = useState('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -63,6 +64,24 @@ export const DashboardPage: React.FC = () => {
       ]);
       setData(dashRes);
       setRecentApps(appsRes.items);
+
+      // Find next upcoming scheduled interview across user's applications
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const interviewResults = await Promise.all(
+        appsRes.items.slice(0, 10).map(async (app) => {
+          try {
+            const list = await interviewsApi.getApplicationInterviews(app.id);
+            return list.map((iv) => ({ interview: iv, company: app.company }));
+          } catch {
+            return [];
+          }
+        })
+      );
+      const upcoming = interviewResults
+        .flat()
+        .filter((item) => item.interview.result === 'Scheduled' && item.interview.date >= todayStr)
+        .sort((a, b) => a.interview.date.localeCompare(b.interview.date));
+      setNextInterview(upcoming[0] || null);
     } catch (err: any) {
       setError(err.message || 'Failed to load dashboard data.');
     } finally {
@@ -170,6 +189,35 @@ export const DashboardPage: React.FC = () => {
           <span>Add Application</span>
         </button>
       </div>
+
+      {/* Upcoming Interview Banner */}
+      {nextInterview && (
+        <div
+          className="card"
+          style={{
+            marginBottom: '1.5rem',
+            padding: '1rem 1.25rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+            backgroundColor: 'var(--status-interview-bg)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <CalendarCheck size={18} color="var(--status-interview-text)" />
+            <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-main)' }}>
+              Next interview: <strong>{nextInterview.company}</strong> — {nextInterview.interview.round} on{' '}
+              <span className="tabular-num">{nextInterview.interview.date}</span> at{' '}
+              <span className="tabular-num">{nextInterview.interview.time.slice(0, 5)}</span>
+            </div>
+          </div>
+          <Link to="/interviews" className="btn btn-secondary btn-sm" style={{ height: '32px' }}>
+            View schedule
+          </Link>
+        </div>
+      )}
 
       {/* 5 Main Stats Cards */}
       {data && (

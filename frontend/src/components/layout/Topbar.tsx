@@ -1,14 +1,15 @@
 import React from 'react';
-import { Menu, LogOut, Moon, Sun } from 'lucide-react';
+import { Menu, LogOut, Moon, Sun, Search } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 
 interface TopbarProps {
   title: string;
   onToggleSidebar: () => void;
+  onOpenCommand?: () => void;
 }
 
-export const Topbar: React.FC<TopbarProps> = ({ title, onToggleSidebar }) => {
+export const Topbar: React.FC<TopbarProps> = ({ title, onToggleSidebar, onOpenCommand }) => {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
@@ -26,6 +27,30 @@ export const Topbar: React.FC<TopbarProps> = ({ title, onToggleSidebar }) => {
       </div>
 
       <div className="topbar-right">
+        {onOpenCommand && (
+          <button
+            type="button"
+            onClick={onOpenCommand}
+            className="btn btn-secondary btn-sm"
+            style={{ height: '34px', fontSize: '0.78rem', gap: '0.45rem' }}
+            title="Quick command (Ctrl+K)"
+          >
+            <Search size={13} />
+            <span>Quick jump</span>
+            <kbd
+              style={{
+                fontSize: '0.68rem',
+                padding: '1px 5px',
+                borderRadius: '4px',
+                border: '1px solid var(--border-subtle)',
+                background: 'var(--bg-subtle)',
+              }}
+            >
+              Ctrl+K
+            </kbd>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={toggleTheme}

@@ -46,7 +46,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
       <aside className={`app-sidebar ${isOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
           <div>
-            <div className="sidebar-brand-title" style={{ fontSize: '1.2rem', fontWeight: 800, color: '#eab308' }}>Trackr</div>
+            <div className="sidebar-brand-title" style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--brand-color)' }}>Trackr</div>
             <div className="sidebar-brand-sub">Job search workspace</div>
           </div>
         </div>

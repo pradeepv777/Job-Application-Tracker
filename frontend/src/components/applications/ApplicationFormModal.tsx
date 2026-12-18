@@ -37,6 +37,7 @@ export const ApplicationFormModal: React.FC<ApplicationFormModalProps> = ({
   const [role, setRole] = useState('');
   const [salary, setSalary] = useState('');
   const [status, setStatus] = useState<ApplicationStatus>('Applied');
+  const [jobDescription, setJobDescription] = useState('');
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -46,11 +47,13 @@ export const ApplicationFormModal: React.FC<ApplicationFormModalProps> = ({
       setRole(initialData.role);
       setSalary(initialData.salary.toString());
       setStatus(initialData.status);
+      setJobDescription(initialData.job_description || '');
     } else {
       setCompany('');
       setRole('');
       setSalary('');
       setStatus('Applied');
+      setJobDescription('');
     }
     setResumeFile(null);
     setErrors({});
@@ -123,6 +126,7 @@ export const ApplicationFormModal: React.FC<ApplicationFormModalProps> = ({
         role: role.trim(),
         salary: parseInt(salary, 10),
         status,
+        job_description: jobDescription.trim() || null,
       },
       resumeFile
     );
@@ -215,6 +219,21 @@ export const ApplicationFormModal: React.FC<ApplicationFormModalProps> = ({
             style={{ display: 'none' }}
           />
           {errors.resume && <span className="form-error">{errors.resume}</span>}
+        </div>
+
+        <div className="form-group">
+          <label className="form-label" htmlFor="application-jd-input">
+            Job Description (optional — enables ATS Keyword Match)
+          </label>
+          <textarea
+            id="application-jd-input"
+            className="form-input"
+            placeholder="Paste job requirements or skills here..."
+            value={jobDescription}
+            onChange={(e) => setJobDescription(e.target.value)}
+            rows={3}
+            style={{ height: 'auto', padding: '0.65rem 0.9rem', resize: 'vertical' }}
+          />
         </div>
 
         <div className="modal-actions">

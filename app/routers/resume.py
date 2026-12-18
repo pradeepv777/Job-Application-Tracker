@@ -1,7 +1,9 @@
 import os
+import re
 import uuid
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, status
 from fastapi.responses import FileResponse
+from pypdf import PdfReader
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -135,8 +137,9 @@ def get_resume(
     }
 
 
-@router.get("/download", summary="Download resume file")
+@router.get("/download", summary="Download or preview master resume file")
 def download_resume(
+    inline: bool = False,
     current_user: User = Depends(get_current_user)
 ):
     if not current_user.resume_path:
@@ -153,10 +156,18 @@ def download_resume(
             detail="Resume file not found on server"
         )
 
+    display_name = os.path.basename(current_user.resume_path)
+    if inline:
+        return FileResponse(
+            path=abs_path,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'inline; filename="{display_name}"'},
+        )
+
     return FileResponse(
         path=abs_path,
         media_type="application/pdf",
-        filename=current_user.resume_path
+        filename=display_name
     )
 
 
@@ -307,3 +318,81 @@ def delete_application_resume(
 
     application.resume_path = None
     db.commit()
+
+
+_STOP_WORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "you", "your", "are",
+    "was", "were", "will", "have", "has", "had", "not", "but", "can", "all",
+    "our", "out", "use", "who", "what", "when", "where", "how", "why", "into",
+    "about", "more", "than", "other", "such", "their", "them", "they", "been",
+    "being", "also", "able", "work", "working", "team", "experience", "years",
+    "year", "role", "position", "company", "skills", "required", "preferred",
+    "strong", "good", "great", "including", "across", "using", "build", "building",
+    "looking", "join", "help", "make", "new", "well", "must", "should", "would",
+}
+
+
+def _extract_keywords(text: str) -> list[str]:
+    tokens = re.findall(r"[a-zA-Z][a-zA-Z0-9+#.\-]{1,}", text.lower())
+    seen: list[str] = []
+    for tok in tokens:
+        clean = tok.strip(".-")
+        if len(clean) < 2 or clean in _STOP_WORDS:
+            continue
+        if clean not in seen:
+            seen.append(clean)
+    return seen
+
+
+@router.get(
+    "/application/{application_id}/ats-match",
+    summary="Compute ATS keyword match between application resume and job description",
+)
+def get_application_ats_match(
+    application_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    application = _get_owned_application(application_id, db, current_user)
+
+    if not application.resume_path:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Upload a resume PDF for this application first."
+        )
+    if not application.job_description or not application.job_description.strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Add a job description to compute ATS keyword match."
+        )
+
+    abs_path = safe_path(application.resume_path)
+    if not os.path.exists(abs_path):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Resume file not found on server"
+        )
+
+    reader = PdfReader(abs_path)
+    resume_text = "\n".join(page.extract_text() or "" for page in reader.pages).lower()
+    resume_tokens = set(_extract_keywords(resume_text))
+
+    jd_keywords = _extract_keywords(application.job_description)[:40]
+    if not jd_keywords:
+        return {
+            "match_score": 0,
+            "matched_keywords": [],
+            "missing_keywords": [],
+            "total_keywords": 0,
+        }
+
+    matched = [kw for kw in jd_keywords if kw in resume_tokens or kw in resume_text]
+    missing = [kw for kw in jd_keywords if kw not in matched]
+    score = round((len(matched) / len(jd_keywords)) * 100)
+
+    return {
+        "match_score": score,
+        "matched_keywords": matched[:20],
+        "missing_keywords": missing[:20],
+        "total_keywords": len(jd_keywords),
+    }

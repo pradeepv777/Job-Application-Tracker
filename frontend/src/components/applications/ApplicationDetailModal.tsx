@@ -5,13 +5,13 @@ import { Button } from '../ui/Button';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { applicationsApi } from '../../api/applications';
 import { interviewsApi } from '../../api/interviews';
-import { resumeApi, getResumeDisplayName } from '../../api/resume';
+import { resumeApi, getResumeDisplayName, AtsMatchResult } from '../../api/resume';
 import { ResumePreviewModal } from './ResumePreviewModal';
 import { useToast } from '../../context/ToastContext';
 import { useCurrency } from '../../context/CurrencyContext';
 import { ApplicationRead } from '../../types/application';
 import { InterviewRead } from '../../types/interview';
-import { Calendar, Clock, User, Plus, FileText, Download, Upload, Trash2, Eye } from 'lucide-react';
+import { Calendar, Clock, User, Plus, FileText, Download, Upload, Trash2, Eye, Sparkles } from 'lucide-react';
 
 interface ApplicationDetailModalProps {
   applicationId: number | null;
@@ -31,6 +31,8 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isResumeBusy, setIsResumeBusy] = useState<boolean>(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
+  const [atsResult, setAtsResult] = useState<AtsMatchResult | null>(null);
+  const [isAtsLoading, setIsAtsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const { showSuccess, showError } = useToast();
   const { formatCurrency } = useCurrency();
@@ -56,6 +58,7 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
     } else {
       setApp(null);
       setInterviews([]);
+      setAtsResult(null);
     }
   }, [isOpen, applicationId]);
 
@@ -96,11 +99,25 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
     try {
       await resumeApi.deleteApplicationResume(app.id);
       setApp({ ...app, resume_path: null });
+      setAtsResult(null);
       showSuccess('Resume removed', `Deleted resume for ${app.company}.`);
     } catch (err: any) {
       showError('Delete failed', err.message || 'Could not delete resume.');
     } finally {
       setIsResumeBusy(false);
+    }
+  };
+
+  const handleComputeAts = async () => {
+    if (!app) return;
+    setIsAtsLoading(true);
+    try {
+      const res = await resumeApi.getAtsMatch(app.id);
+      setAtsResult(res);
+    } catch (err: any) {
+      showError('ATS Match', err.message || 'Could not compute ATS match.');
+    } finally {
+      setIsAtsLoading(false);
     }
   };
 
@@ -253,6 +270,53 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
               </label>
             </div>
           </div>
+
+          {/* ATS Keyword Match */}
+          {app.resume_path && app.job_description && (
+            <div
+              style={{
+                padding: '0.9rem 1.1rem',
+                borderRadius: 'var(--radius-md)',
+                border: '2px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-subtle)',
+                marginBottom: '1.5rem',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontWeight: 700, fontSize: '0.86rem' }}>
+                  <Sparkles size={15} color="var(--accent)" />
+                  <span>ATS Resume Keyword Match</span>
+                </div>
+                <Button variant="secondary" size="sm" onClick={handleComputeAts} isLoading={isAtsLoading}>
+                  {atsResult ? `Score: ${atsResult.match_score}%` : 'Check Match'}
+                </Button>
+              </div>
+
+              {atsResult && (
+                <div style={{ marginTop: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                  <div className="funnel-track">
+                    <div
+                      className="funnel-fill"
+                      style={{
+                        width: `${atsResult.match_score}%`,
+                        backgroundColor: atsResult.match_score >= 60 ? '#16a34a' : '#d97706',
+                      }}
+                    />
+                  </div>
+                  {atsResult.matched_keywords.length > 0 && (
+                    <div style={{ fontSize: '0.76rem', color: 'var(--status-offer-text)' }}>
+                      <strong>Matched:</strong> {atsResult.matched_keywords.join(', ')}
+                    </div>
+                  )}
+                  {atsResult.missing_keywords.length > 0 && (
+                    <div style={{ fontSize: '0.76rem', color: 'var(--status-rejected-text)' }}>
+                      <strong>Missing:</strong> {atsResult.missing_keywords.join(', ')}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Application Timeline & Related Interviews */}
           <div style={{ marginTop: '1.5rem' }}>

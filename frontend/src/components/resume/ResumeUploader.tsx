@@ -1,8 +1,10 @@
 import React, { useState, useRef } from 'react';
-import { UploadCloud, FileText, Download, Trash2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { UploadCloud, FileText, Download, Trash2, CheckCircle2, AlertCircle, Eye } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { Modal } from '../ui/Modal';
 import { ResumeMetadata } from '../../types/resume';
+import { resumeApi } from '../../api/resume';
 
 interface ResumeUploaderProps {
   resume: ResumeMetadata | null;
@@ -28,6 +30,25 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
   const [dragOver, setDragOver] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+
+  const handleMasterPreview = async () => {
+    setIsPreviewLoading(true);
+    try {
+      const url = await resumeApi.fetchMasterResumeBlobUrl();
+      setPreviewUrl(url);
+    } catch (err: any) {
+      setValidationError(err.message || 'Could not load preview.');
+    } finally {
+      setIsPreviewLoading(false);
+    }
+  };
+
+  const closeMasterPreview = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(null);
+  };
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = async (file: File) => {
@@ -126,7 +147,16 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleMasterPreview}
+                isLoading={isPreviewLoading}
+                leftIcon={<Eye size={15} />}
+              >
+                Preview
+              </Button>
               <Button
                 variant="secondary"
                 size="sm"
@@ -274,6 +304,27 @@ export const ResumeUploader: React.FC<ResumeUploaderProps> = ({
         confirmText="Delete Resume"
         isLoading={isDeleting}
       />
+
+      <Modal
+        isOpen={previewUrl !== null}
+        onClose={closeMasterPreview}
+        title={resume?.filename || 'Master Resume'}
+        maxWidth="900px"
+      >
+        {previewUrl && (
+          <iframe
+            src={`${previewUrl}#view=FitH`}
+            title="Master Resume Preview"
+            style={{
+              width: '100%',
+              height: '72vh',
+              border: '2px solid var(--border-subtle)',
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: '#ffffff',
+            }}
+          />
+        )}
+      </Modal>
     </div>
   );
 };

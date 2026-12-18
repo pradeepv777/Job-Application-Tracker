@@ -51,7 +51,7 @@ test_engine = create_engine(TEST_DATABASE_URL, pool_pre_ping=True)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
 
 
-def override_get_db():
+def override_get_d():
     """Dependency override: serves test DB sessions to FastAPI route handlers."""
     db = TestingSessionLocal()
     try:

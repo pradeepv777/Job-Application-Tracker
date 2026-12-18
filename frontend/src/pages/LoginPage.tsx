@@ -19,11 +19,11 @@ export const LoginPage: React.FC = () => {
           <div className="auth-split-left">
             <div
               style={{
-                backgroundColor: '#18181b',
+                backgroundColor: '#ffffff',
                 padding: '0.45rem 1.15rem',
                 borderRadius: '5px',
-                border: '2px solid #e4e4e7',
-                boxShadow: '4px 4px 0px #000000',
+                border: '2px solid #323232',
+                boxShadow: '4px 4px 0px #323232',
               }}
             >
               <span
@@ -31,7 +31,7 @@ export const LoginPage: React.FC = () => {
                   fontSize: '1.35rem',
                   fontWeight: 800,
                   letterSpacing: '-0.02em',
-                  color: '#facc15',
+                  color: '#1e3a8a',
                 }}
               >
                 Trackr

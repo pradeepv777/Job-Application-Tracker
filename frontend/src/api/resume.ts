@@ -9,6 +9,13 @@ export const getResumeDisplayName = (resumePath?: string | null): string => {
   return parts[parts.length - 1] || resumePath;
 };
 
+export interface AtsMatchResult {
+  match_score: number;
+  matched_keywords: string[];
+  missing_keywords: string[];
+  total_keywords: number;
+}
+
 export const resumeApi = {
   getResume: async (): Promise<ResumeMetadata> => {
     return request<ResumeMetadata>('/resume');
@@ -70,5 +77,21 @@ export const resumeApi = {
     return request<void>(`/resume/application/${applicationId}`, {
       method: 'DELETE',
     });
+  },
+
+  fetchMasterResumeBlobUrl: async (): Promise<string> => {
+    const token = getToken();
+    const res = await fetch(`${API_BASE_URL}/resume/download?inline=true`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) {
+      throw new Error('Could not load master resume preview.');
+    }
+    const blob = await res.blob();
+    return URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+  },
+
+  getAtsMatch: async (applicationId: number): Promise<AtsMatchResult> => {
+    return request<AtsMatchResult>(`/resume/application/${applicationId}/ats-match`);
   },
 };

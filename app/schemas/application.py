@@ -7,6 +7,7 @@ class Application(BaseModel):
     role: str = Field(min_length=3, max_length=100)
     salary: int = Field(gt=10000)
     status: ApplicationStatus = Field(default=ApplicationStatus.APPLIED)
+    job_description: str | None = Field(default=None, max_length=15000)
 
 
 class ApplicationResponse(BaseModel):
@@ -23,6 +24,7 @@ class ApplicationRead(BaseModel):
     salary: int
     status: ApplicationStatus
     resume_path: str | None = None
+    job_description: str | None = None
 
     class Config:
         from_attributes = True  # Important for sqlalchemy to map to ORM
@@ -33,6 +35,7 @@ class ApplicationUpdate(BaseModel):
     role: str = Field(min_length=3, max_length=100)
     salary: int = Field(gt=10000)
     status: ApplicationStatus
+    job_description: str | None = Field(default=None, max_length=15000)
 
 # used when GET /applications returns multiple applications, rather than one
 class PaginatedApplicationResponse(BaseModel):

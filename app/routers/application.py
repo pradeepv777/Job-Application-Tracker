@@ -40,6 +40,7 @@ def create_application(
         role=application.role,
         salary=application.salary,
         status=application.status,
+        job_description=application.job_description,
         user_id=current_user.id
     )
 
@@ -190,6 +191,7 @@ def update_application(
     application.role = updated_application.role
     application.salary = updated_application.salary
     application.status = updated_application.status
+    application.job_description = updated_application.job_description
 
     db.commit()
     db.refresh(application)

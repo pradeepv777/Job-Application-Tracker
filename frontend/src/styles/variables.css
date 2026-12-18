@@ -18,6 +18,7 @@
   --accent-hover: #1a75d8;
   --accent-light: #e8f3ff;
   --accent-border: #323232;
+  --brand-color: #1e3a8a;
 
   --text-main: #323232;
   --text-muted: #666666;
@@ -90,6 +91,7 @@
   --accent-hover: #53a2f5;
   --accent-light: rgba(45, 140, 240, 0.18);
   --accent-border: #e4e4e7;
+  --brand-color: #60a5fa;
 
   --text-main: #fafafa;
   --text-muted: #a1a1aa;
