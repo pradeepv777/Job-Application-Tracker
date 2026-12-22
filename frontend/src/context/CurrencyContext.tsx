@@ -25,7 +25,7 @@ const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined
 
 export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currency, setCurrencyState] = useState<CurrencyCode>(() => {
-    const saved = localStorage.getItem('trackr_currency') as CurrencyCode | null;
+    const saved = (localStorage.getItem('joblog_currency') || localStorage.getItem('trackr_currency')) as CurrencyCode | null;
     if (saved && CURRENCY_OPTIONS.some((c) => c.code === saved)) {
       return saved;
     }
@@ -33,7 +33,7 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   });
 
   useEffect(() => {
-    localStorage.setItem('trackr_currency', currency);
+    localStorage.setItem('joblog_currency', currency);
   }, [currency]);
 
   const setCurrency = useCallback((code: CurrencyCode) => {

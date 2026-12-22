@@ -164,7 +164,10 @@ export const DashboardPage: React.FC = () => {
         }}
       >
         <div>
-          <h2 style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--text-main)', letterSpacing: '-0.025em' }}>
+          <div style={{ fontSize: '0.66rem', fontWeight: 700, letterSpacing: '0.12em', color: 'var(--text-subtle)', marginBottom: '0.25rem' }}>
+            YOUR JOB SEARCH AT A GLANCE
+          </div>
+          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.03em' }}>
             {greeting}
           </h2>
           <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
@@ -177,7 +180,8 @@ export const DashboardPage: React.FC = () => {
           onClick={() => setIsAppModalOpen(true)}
           style={{
             backgroundColor: 'var(--accent)',
-            color: '#ffffff',
+            color: 'var(--text-light)',
+            borderColor: 'var(--accent)',
             height: '38px',
             padding: '0 1rem',
             display: 'inline-flex',
@@ -202,11 +206,12 @@ export const DashboardPage: React.FC = () => {
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '0.75rem',
-            backgroundColor: 'var(--status-interview-bg)',
+            backgroundColor: 'var(--accent-light)',
+            borderColor: 'var(--accent-border)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <CalendarCheck size={18} color="var(--status-interview-text)" />
+            <CalendarCheck size={18} color="var(--accent)" />
             <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-main)' }}>
               Next interview: <strong>{nextInterview.company}</strong> — {nextInterview.interview.round} on{' '}
               <span className="tabular-num">{nextInterview.interview.date}</span> at{' '}

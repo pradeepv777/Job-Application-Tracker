@@ -11,13 +11,13 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('trackr_theme');
+    const saved = localStorage.getItem('joblog_theme') || localStorage.getItem('trackr_theme');
     return saved === 'dark' ? 'dark' : 'light';
   });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('trackr_theme', theme);
+    localStorage.setItem('joblog_theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {

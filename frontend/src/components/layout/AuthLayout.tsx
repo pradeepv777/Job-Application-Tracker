@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers, CalendarCheck, CheckCircle2, TrendingUp } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, TrendingUp } from 'lucide-react';
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -24,10 +24,8 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
         {/* Left Clean Architectural Preview Panel */}
         <div className="auth-hero-panel">
           <div className="auth-hero-brand">
-            <span className="auth-brand-mark" aria-hidden="true">
-              <Layers size={16} />
-            </span>
-            <span>Trackr</span>
+            <img src="/joblog-mark.svg" alt="" width={24} height={24} style={{ display: 'block' }} />
+            <span>JobLog</span>
           </div>
 
           <div className="auth-ledger-preview" aria-hidden="true">

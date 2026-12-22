@@ -23,7 +23,11 @@ export const Topbar: React.FC<TopbarProps> = ({ title, onToggleSidebar, onOpenCo
         >
           <Menu size={20} />
         </button>
-        <h1 className="topbar-title">{title}</h1>
+        <h1 className="topbar-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.9rem', fontWeight: 600 }}>
+          <span style={{ color: 'var(--text-subtle)', fontWeight: 500 }}>Workspace</span>
+          <span style={{ color: 'var(--text-subtle)', fontWeight: 400 }}>/</span>
+          <span style={{ color: 'var(--text-main)', fontWeight: 700 }}>{title}</span>
+        </h1>
       </div>
 
       <div className="topbar-right">

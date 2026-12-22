@@ -1466,3 +1466,343 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   JOBLOG INK + INDIGO THEME OVERRIDES (MATCHES FIGMA)
+   ========================================================================== */
+
+.card,
+.table-wrapper,
+.kanban-column,
+.kanban-card,
+.modal-content,
+.confirm-dialog {
+  border-width: 1px !important;
+  border-color: var(--border-subtle) !important;
+  box-shadow: none !important;
+  border-radius: 6px !important;
+}
+
+.app-sidebar {
+  border-right: 1px solid var(--border-sidebar) !important;
+  box-shadow: none !important;
+}
+
+.app-topbar {
+  border-bottom: 1px solid var(--border-sidebar) !important;
+  box-shadow: none !important;
+}
+
+.nav-link {
+  border-radius: 6px !important;
+  font-weight: 500;
+}
+
+.nav-link.active {
+  background: var(--bg-sidebar-active) !important;
+  color: var(--text-sidebar-active) !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-weight: 600;
+}
+
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.form-input,
+.filter-select,
+.view-switcher {
+  border-width: 1px !important;
+  box-shadow: none !important;
+  border-radius: 5px !important;
+}
+
+.btn:hover,
+.btn:active {
+  transform: none !important;
+}
+
+/* Connected 5-column KPI ledger row (matches Figma Overview) */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 !important;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+}
+
+.stats-grid .stat-card {
+  border: none !important;
+  border-right: 1px solid var(--border-subtle) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 1.15rem 1.25rem !important;
+}
+
+.stats-grid .stat-card:last-child {
+  border-right: none !important;
+}
+
+@media (max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats-grid .stat-card {
+    border-bottom: 1px solid var(--border-subtle) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .stats-grid .stat-card {
+    border-right: none !important;
+  }
+}
+
+.badge {
+  border-width: 1px !important;
+  box-shadow: none !important;
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+}
+
+.badge-applied {
+  background: var(--status-applied-bg) !important;
+  color: var(--status-applied-text) !important;
+  border-color: var(--status-applied-border) !important;
+}
+
+.badge-interview {
+  background: var(--status-interview-bg) !important;
+  color: var(--status-interview-text) !important;
+  border-color: var(--status-interview-border) !important;
+}
+
+.badge-offer {
+  background: var(--status-offer-bg) !important;
+  color: var(--status-offer-text) !important;
+  border-color: var(--status-offer-border) !important;
+}
+
+.badge-rejected {
+  background: var(--status-rejected-bg) !important;
+  color: var(--status-rejected-text) !important;
+  border-color: var(--status-rejected-border) !important;
+}
+
+/* Split Auth Screen (matches Figma Sign in / Create account) */
+.joblog-auth-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  background: #faf9f6;
+}
+
+.joblog-auth-hero {
+  background: #171717;
+  color: #f2f1ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem 3rem;
+}
+
+.joblog-auth-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #81817b;
+  margin-bottom: 0.9rem;
+}
+
+.joblog-auth-headline {
+  font-size: clamp(2.4rem, 4vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  color: #f2f1ed;
+  margin-bottom: 1rem;
+}
+
+.joblog-auth-copy {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #b4b2ad;
+  margin-bottom: 2rem;
+}
+
+.joblog-auth-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.joblog-auth-step {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #b4b2ad;
+}
+
+.joblog-auth-step-line {
+  height: 2px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.joblog-auth-form-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  background: #faf9f6;
+}
+
+.joblog-auth-hero-inner {
+  width: 100%;
+  max-width: 360px;
+}
+
+.joblog-auth-form-inner {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.joblog-auth-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.joblog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.joblog-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #171717;
+}
+
+.joblog-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 0.9rem;
+  background: #ffffff;
+  color: #171717;
+  border: 1px solid #dad8d3;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.joblog-field input::placeholder {
+  color: #81817b;
+}
+
+.joblog-field input:focus {
+  border-color: #354d9b;
+  box-shadow: 0 0 0 3px #edf0fc;
+}
+
+.joblog-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: #595753;
+  cursor: pointer;
+  user-select: none;
+}
+
+.joblog-remember input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  accent-color: #354d9b;
+}
+
+.joblog-auth-submit {
+  width: 100%;
+  height: 44px;
+  margin-top: 0.25rem;
+  background: #354d9b;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.joblog-auth-submit:hover:not(:disabled) {
+  background: #2a3e7f;
+}
+
+.joblog-auth-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.joblog-auth-switch {
+  margin-top: 1.35rem;
+  font-size: 0.85rem;
+  color: #626262;
+}
+
+.joblog-auth-switch a {
+  color: #171717;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.joblog-auth-switch a:hover {
+  color: #354d9b;
+}
+
+@media (max-width: 900px) {
+  .joblog-auth-shell {
+    grid-template-columns: 1fr;
+  }
+  .joblog-auth-hero {
+    padding: 2.5rem 2rem;
+  }
+}
+
+/* Interview status badges (matches Figma Interviews) */
+.badge-scheduled {
+  background: var(--status-interview-bg) !important;
+  color: var(--status-interview-text) !important;
+  border-color: var(--status-interview-border) !important;
+}
+
+.badge-completed {
+  background: var(--status-offer-bg) !important;
+  color: var(--status-offer-text) !important;
+  border-color: var(--status-offer-border) !important;
+}
+
+.badge-cancelled {
+  background: var(--status-rejected-bg) !important;
+  color: var(--status-rejected-text) !important;
+  border-color: var(--status-rejected-border) !important;
+}

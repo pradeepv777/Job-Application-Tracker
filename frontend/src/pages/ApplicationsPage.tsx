@@ -193,11 +193,14 @@ export const ApplicationsPage: React.FC = () => {
         }}
       >
         <div>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
+          <div style={{ fontSize: '0.66rem', fontWeight: 700, letterSpacing: '0.12em', color: 'var(--text-subtle)', marginBottom: '0.25rem' }}>
+            APPLICATION WORKSPACE
+          </div>
+          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.03em' }}>
             Job applications
           </h2>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-            Search, filter, or switch to the pipeline board to move roles across stages.
+            Track opportunities from first application to final decision.
           </p>
         </div>
 

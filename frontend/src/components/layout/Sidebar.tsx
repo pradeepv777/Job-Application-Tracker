@@ -45,13 +45,25 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
       )}
       <aside className={`app-sidebar ${isOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
-          <div>
-            <div className="sidebar-brand-title" style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--brand-color)' }}>Trackr</div>
-            <div className="sidebar-brand-sub">Job search workspace</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <img
+              src={theme === 'dark' ? '/joblog-mark-light.svg' : '/joblog-mark.svg'}
+              alt=""
+              width={26}
+              height={26}
+              style={{ display: 'block', flexShrink: 0 }}
+            />
+            <div>
+              <div className="sidebar-brand-title" style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.03em' }}>JobLog</div>
+              <div className="sidebar-brand-sub">Job search workspace</div>
+            </div>
           </div>
         </div>
 
         <nav className="sidebar-nav" aria-label="Primary navigation">
+          <div style={{ fontSize: '0.66rem', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--text-subtle)', padding: '0 0.75rem 0.45rem' }}>
+            WORKSPACE
+          </div>
           {navItems.map((item) => (
             <NavLink
               key={item.to}

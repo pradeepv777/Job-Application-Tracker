@@ -1,70 +1,70 @@
 :root {
-  /* Core Palette — Neo-Brutalist Uiverse Theme */
-  --bg-main: #f4f4f0;
+  /* Core Palette — JobLog Ink + Indigo (from Figma) */
+  --bg-main: #f6f5f2;
   --bg-card: #ffffff;
-  --bg-card-hover: #fafafa;
-  --bg-subtle: #e8e8e4;
+  --bg-card-hover: #faf9f6;
+  --bg-subtle: #eeebe6;
   --bg-sidebar: #ffffff;
-  --bg-sidebar-hover: #f4f4f0;
-  --bg-sidebar-active: #e8f3ff;
+  --bg-sidebar-hover: #f6f5f2;
+  --bg-sidebar-active: #171717;
 
-  --primary: #323232;
-  --primary-hover: #1f1f1f;
+  --primary: #171717;
+  --primary-hover: #2a2a28;
   --primary-active: #000000;
-  --primary-light: #e8e8e4;
+  --primary-light: #eeebe6;
 
-  /* Uiverse Focus & Active Blue */
-  --accent: #2d8cf0;
-  --accent-hover: #1a75d8;
-  --accent-light: #e8f3ff;
-  --accent-border: #323232;
-  --brand-color: #1e3a8a;
+  /* Indigo Accent */
+  --accent: #354d9b;
+  --accent-hover: #2a3e7f;
+  --accent-light: #edf0fc;
+  --accent-border: #d1d9ef;
+  --brand-color: #354d9b;
 
-  --text-main: #323232;
-  --text-muted: #666666;
-  --text-subtle: #777777;
+  --text-main: #171717;
+  --text-muted: #595753;
+  --text-subtle: #626262;
   --text-light: #ffffff;
-  --text-sidebar: #323232;
-  --text-sidebar-active: #2d8cf0;
+  --text-sidebar: #595753;
+  --text-sidebar-active: #ffffff;
 
-  --border-subtle: #323232;
-  --border-focus: #2d8cf0;
-  --border-sidebar: #323232;
+  --border-subtle: #dad8d3;
+  --border-focus: #354d9b;
+  --border-sidebar: #eae8e4;
 
-  /* Status Colors — Crisp Neo-Brutalist Tints */
-  --status-applied-bg: #e8f3ff;
-  --status-applied-text: #1a5fb4;
-  --status-applied-border: #323232;
+  /* Status Colors — Crisp Monochrome + Indigo (matching Figma) */
+  --status-applied-bg: #ffffff;
+  --status-applied-text: #171717;
+  --status-applied-border: #dad8d3;
 
-  --status-interview-bg: #fff5d6;
-  --status-interview-text: #8a5300;
-  --status-interview-border: #323232;
+  --status-interview-bg: #f0eeeb;
+  --status-interview-text: #595753;
+  --status-interview-border: #dad8d3;
 
-  --status-offer-bg: #dcfce7;
-  --status-offer-text: #166534;
-  --status-offer-border: #323232;
+  --status-offer-bg: #171717;
+  --status-offer-text: #ffffff;
+  --status-offer-border: #171717;
 
-  --status-rejected-bg: #ffe4e6;
-  --status-rejected-text: #9f1239;
-  --status-rejected-border: #323232;
+  --status-rejected-bg: #f6f5f2;
+  --status-rejected-text: #626262;
+  --status-rejected-border: #d8d4ce;
 
   /* Typography */
   --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Crisp 5px Neo-Brutalist Radius */
+  /* Crisp Radius */
   --radius-sm: 5px;
-  --radius-md: 5px;
-  --radius-lg: 5px;
-  --radius-xl: 5px;
-  --radius-2xl: 5px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
   --radius-full: 9999px;
 
-  /* Hard Offset Shadows */
-  --shadow-sm: 2px 2px 0px #323232;
-  --shadow-md: 4px 4px 0px #323232;
-  --shadow-lg: 4px 4px 0px #323232;
-  --shadow-xl: 6px 6px 0px #323232;
-  --shadow-card: 4px 4px 0px #323232;
+  /* Subtle Editorial Shadows (no heavy brutalist offset) */
+  --shadow-sm: 0 1px 2px rgba(23, 23, 23, 0.04);
+  --shadow-md: 0 2px 6px rgba(23, 23, 23, 0.05);
+  --shadow-lg: 0 8px 24px rgba(23, 23, 23, 0.08);
+  --shadow-xl: 0 16px 40px rgba(23, 23, 23, 0.12);
+  --shadow-card: none;
 
   --topbar-bg: #ffffff;
 
@@ -74,57 +74,57 @@
 }
 
 [data-theme='dark'] {
-  --bg-main: #18181b;
-  --bg-card: #27272a;
-  --bg-card-hover: #2e2e32;
-  --bg-subtle: #1f1f23;
-  --bg-sidebar: #27272a;
-  --bg-sidebar-hover: #323238;
-  --bg-sidebar-active: rgba(45, 140, 240, 0.2);
+  --bg-main: #181818;
+  --bg-card: #252525;
+  --bg-card-hover: #2d2d2b;
+  --bg-subtle: #30302f;
+  --bg-sidebar: #181818;
+  --bg-sidebar-hover: #252525;
+  --bg-sidebar-active: #ecece8;
 
-  --primary: #fafafa;
-  --primary-hover: #e4e4e7;
+  --primary: #ecece8;
+  --primary-hover: #ffffff;
   --primary-active: #ffffff;
-  --primary-light: #323238;
+  --primary-light: #30302f;
 
-  --accent: #2d8cf0;
-  --accent-hover: #53a2f5;
-  --accent-light: rgba(45, 140, 240, 0.18);
-  --accent-border: #e4e4e7;
-  --brand-color: #60a5fa;
+  --accent: #b8c6ff;
+  --accent-hover: #d1d9ff;
+  --accent-light: #1b2548;
+  --accent-border: #333b57;
+  --brand-color: #b8c6ff;
 
-  --text-main: #fafafa;
-  --text-muted: #a1a1aa;
-  --text-subtle: #a1a1aa;
-  --text-light: #18181b;
-  --text-sidebar: #e4e4e7;
-  --text-sidebar-active: #53a2f5;
+  --text-main: #f2f1ed;
+  --text-muted: #b4b2ad;
+  --text-subtle: #81817b;
+  --text-light: #171717;
+  --text-sidebar: #b4b2ad;
+  --text-sidebar-active: #171717;
 
-  --border-subtle: #e4e4e7;
-  --border-focus: #2d8cf0;
-  --border-sidebar: #e4e4e7;
+  --border-subtle: #383735;
+  --border-focus: #b8c6ff;
+  --border-sidebar: #30302f;
 
-  --status-applied-bg: rgba(45, 140, 240, 0.22);
-  --status-applied-text: #93c5fd;
-  --status-applied-border: #e4e4e7;
+  --status-applied-bg: #252525;
+  --status-applied-text: #ecece8;
+  --status-applied-border: #40403e;
 
-  --status-interview-bg: rgba(245, 158, 11, 0.22);
-  --status-interview-text: #fcd34d;
-  --status-interview-border: #e4e4e7;
+  --status-interview-bg: #30302f;
+  --status-interview-text: #bbbab5;
+  --status-interview-border: #40403e;
 
-  --status-offer-bg: rgba(16, 185, 129, 0.22);
-  --status-offer-text: #6ee7b7;
-  --status-offer-border: #e4e4e7;
+  --status-offer-bg: #ecece8;
+  --status-offer-text: #171717;
+  --status-offer-border: #ecece8;
 
-  --status-rejected-bg: rgba(244, 63, 94, 0.22);
-  --status-rejected-text: #fda4af;
-  --status-rejected-border: #e4e4e7;
+  --status-rejected-bg: #181818;
+  --status-rejected-text: #81817b;
+  --status-rejected-border: #383735;
 
-  --shadow-sm: 2px 2px 0px #000000;
-  --shadow-md: 4px 4px 0px #000000;
-  --shadow-lg: 4px 4px 0px #000000;
-  --shadow-xl: 6px 6px 0px #000000;
-  --shadow-card: 4px 4px 0px #000000;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.45);
+  --shadow-card: none;
 
-  --topbar-bg: #27272a;
+  --topbar-bg: #181818;
 }

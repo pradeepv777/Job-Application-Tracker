@@ -111,7 +111,10 @@ export const InterviewsPage: React.FC = () => {
         }}
       >
         <div>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
+          <div style={{ fontSize: '0.66rem', fontWeight: 700, letterSpacing: '0.12em', color: 'var(--text-subtle)', marginBottom: '0.25rem' }}>
+            INTERVIEW SCHEDULE
+          </div>
+          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.03em' }}>
             Interviews
           </h2>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
@@ -121,6 +124,7 @@ export const InterviewsPage: React.FC = () => {
 
         <Button
           variant="primary"
+          style={{ backgroundColor: 'var(--accent)', borderColor: 'var(--accent)', color: 'var(--text-light)' }}
           onClick={() => {
             if (!hasApplications) {
               showError('No Applications', 'Please create an application first before scheduling an interview.');
@@ -135,82 +139,45 @@ export const InterviewsPage: React.FC = () => {
         </Button>
       </div>
 
-      {/* Filter Tabs */}
+      {/* Filter Pills (matches Figma Interviews) */}
       <div
         style={{
           display: 'flex',
+          flexWrap: 'wrap',
           gap: '0.5rem',
-          borderBottom: '1px solid var(--border-subtle)',
           marginBottom: '1.5rem',
         }}
       >
-        <button
-          onClick={() => setActiveTab('all')}
-          style={{
-            padding: '0.65rem 1.1rem',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            borderBottom: activeTab === 'all' ? '2px solid var(--primary)' : '2px solid transparent',
-            color: activeTab === 'all' ? 'var(--primary)' : 'var(--text-muted)',
-            cursor: 'pointer',
-          }}
-        >
-          All ({interviews.length})
-        </button>
-
-        <button
-          onClick={() => setActiveTab('scheduled')}
-          style={{
-            padding: '0.65rem 1.1rem',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            borderBottom: activeTab === 'scheduled' ? '2px solid var(--primary)' : '2px solid transparent',
-            color: activeTab === 'scheduled' ? 'var(--primary)' : 'var(--text-muted)',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-          }}
-        >
-          <Clock size={14} color="#2563eb" />
-          <span>Upcoming & Scheduled ({scheduledInterviews.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('completed')}
-          style={{
-            padding: '0.65rem 1.1rem',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            borderBottom: activeTab === 'completed' ? '2px solid var(--primary)' : '2px solid transparent',
-            color: activeTab === 'completed' ? 'var(--primary)' : 'var(--text-muted)',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-          }}
-        >
-          <CheckCircle size={14} color="#059669" />
-          <span>Completed ({completedInterviews.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('cancelled')}
-          style={{
-            padding: '0.65rem 1.1rem',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            borderBottom: activeTab === 'cancelled' ? '2px solid var(--primary)' : '2px solid transparent',
-            color: activeTab === 'cancelled' ? 'var(--primary)' : 'var(--text-muted)',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-          }}
-        >
-          <XCircle size={14} color="#64748b" />
-          <span>Cancelled ({cancelledInterviews.length})</span>
-        </button>
+        {[
+          { key: 'all' as const, label: `All (${interviews.length})`, icon: null },
+          { key: 'scheduled' as const, label: `Upcoming & Scheduled (${scheduledInterviews.length})`, icon: <Clock size={13} /> },
+          { key: 'completed' as const, label: `Completed (${completedInterviews.length})`, icon: <CheckCircle size={13} /> },
+          { key: 'cancelled' as const, label: `Cancelled (${cancelledInterviews.length})`, icon: <XCircle size={13} /> },
+        ].map((tab) => {
+          const active = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              style={{
+                padding: '0.45rem 0.9rem',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                borderRadius: '6px',
+                border: active ? '1px solid var(--bg-sidebar-active)' : '1px solid var(--border-subtle)',
+                backgroundColor: active ? 'var(--bg-sidebar-active)' : 'var(--bg-card)',
+                color: active ? 'var(--text-sidebar-active)' : 'var(--text-main)',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+              }}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {isLoading ? (

@@ -49,7 +49,7 @@ export const FlipAuthCard: React.FC<FlipAuthCardProps> = ({ defaultMode = 'login
     setIsLoggingIn(true);
     try {
       await login(loginEmail.trim(), loginPassword, true);
-      showSuccess('Welcome back', 'Signed in to Trackr.');
+      showSuccess('Welcome back', 'Signed in to JobLog.');
       navigate('/dashboard');
     } catch (err: any) {
       const msg = err.message || 'Invalid email or password.';
