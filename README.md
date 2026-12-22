@@ -1,4 +1,4 @@
-﻿# Job Application Tracker — Backend API
+# Job Application Tracker — Backend API
 
 ![Tests](https://github.com/pradeepv777/Job-Application-Tracker-Backend/actions/workflows/test.yml/badge.svg)
 
@@ -163,7 +163,7 @@ alembic upgrade head
 ### 5. Start the server
 
 ```bash
-uvicorn -m app.main:app --reload
+uvicorn app.main:app --reload
 ```
 
 API available at `http://localhost:8000`.

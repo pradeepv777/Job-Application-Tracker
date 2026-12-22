@@ -27,6 +27,11 @@ class InterviewRead(BaseModel):
         from_attributes = True
 
 
+class InterviewWithAppRead(InterviewRead):
+    company: str
+    role: str
+
+
 class InterviewUpdate(BaseModel):
     round: str
     date: date

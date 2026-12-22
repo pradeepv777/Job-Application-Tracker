@@ -129,12 +129,6 @@ def get_application(
     current_user: User = Depends(get_current_user)
 ):
 
-    if application_id <= 0:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Application ID must be greater than 0"
-        )
-
     application = (
         db.query(models.Application)
         .filter(models.Application.id == application_id)
@@ -229,14 +223,8 @@ def delete_application(
         )
 
     if application.resume_path:
-        from app.routers.resume import safe_path
-        import os
-        try:
-            abs_path = safe_path(application.resume_path)
-            if os.path.exists(abs_path):
-                os.remove(abs_path)
-        except Exception:
-            pass
+        from app.routers.resume import _delete_stored_file
+        _delete_stored_file(application.resume_path)
 
     db.delete(application)
     db.commit()

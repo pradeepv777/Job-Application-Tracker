@@ -27,8 +27,17 @@ export const CompaniesPage: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await applicationsApi.getApplications({ page: 1, limit: 100, sort_by: 'company', order: 'asc' });
-      setApplications(res.items);
+      const first = await applicationsApi.getApplications({ page: 1, limit: 100, sort_by: 'company', order: 'asc' });
+      let allItems = [...first.items];
+      if (first.total_pages > 1) {
+        const rest = await Promise.all(
+          Array.from({ length: first.total_pages - 1 }, (_, i) =>
+            applicationsApi.getApplications({ page: i + 2, limit: 100, sort_by: 'company', order: 'asc' })
+          )
+        );
+        for (const page of rest) allItems.push(...page.items);
+      }
+      setApplications(allItems);
     } catch (err: any) {
       setError(err.message || 'Failed to load companies.');
     } finally {

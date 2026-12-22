@@ -31,7 +31,7 @@ def safe_path(filename: str) -> str:
     """
     upload_dir = get_upload_dir()
     resolved = os.path.abspath(os.path.join(upload_dir, filename))
-    if not resolved.startswith(upload_dir):
+    if os.path.commonpath([upload_dir, resolved]) != upload_dir:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid file path"
@@ -40,11 +40,44 @@ def safe_path(filename: str) -> str:
 
 
 def sanitize_pdf_filename(raw_name: str | None) -> str:
-    """Keep the original PDF filename while stripping any directory traversal."""
+    """Keep a header-safe PDF filename while stripping directory traversal."""
     base = os.path.basename((raw_name or "").strip())
     if not base or not base.lower().endswith(".pdf"):
         return "resume.pdf"
-    return base
+    stem = re.sub(r"[^A-Za-z0-9._ -]", "_", base[:-4]).strip(" .")
+    return f"{stem}.pdf" if stem else "resume.pdf"
+
+
+def _read_pdf_upload(file: UploadFile) -> bytes:
+    if file.content_type != "application/pdf":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only PDF files are allowed"
+        )
+
+    contents = file.file.read(MAX_FILE_SIZE + 1)
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail="File too large. Maximum allowed size is 5 MB"
+        )
+    if not contents.startswith(b"%PDF-"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid PDF file"
+        )
+    return contents
+
+
+def _delete_stored_file(rel_path: str | None) -> None:
+    if not rel_path:
+        return
+    try:
+        abs_path = safe_path(rel_path)
+        if os.path.exists(abs_path):
+            os.remove(abs_path)
+    except Exception:
+        pass
 
 
 @router.post("/upload", summary="Upload resume", status_code=status.HTTP_201_CREATED)
@@ -53,31 +86,12 @@ def upload_resume(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    if file.content_type != "application/pdf":
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Only PDF files are allowed"
-        )
-
-    contents = file.file.read()
-
-    if len(contents) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail="File too large. Maximum allowed size is 5 MB"
-        )
+    contents = _read_pdf_upload(file)
 
     upload_dir = get_upload_dir()
     os.makedirs(upload_dir, exist_ok=True)
 
-    # Clean up old resume if it exists
-    if current_user.resume_path:
-        try:
-            old_abs = safe_path(current_user.resume_path)
-            if os.path.exists(old_abs):
-                os.remove(old_abs)
-        except Exception:
-            pass
+    _delete_stored_file(current_user.resume_path)
 
     # Store only the filename — portable across environments
     filename = f"{current_user.id}_{uuid.uuid4().hex}.pdf" # eg. 5_a8f3c21e9b7d4e1a.pdf
@@ -111,12 +125,7 @@ def delete_resume(
             detail="No resume uploaded"
         )
 
-    try:
-        abs_path = safe_path(current_user.resume_path)
-        if os.path.exists(abs_path):
-            os.remove(abs_path)
-    except Exception:
-        pass
+    _delete_stored_file(current_user.resume_path)
 
     current_user.resume_path = None
     db.commit()
@@ -207,32 +216,14 @@ def upload_application_resume(
     current_user: User = Depends(get_current_user),
 ):
     application = _get_owned_application(application_id, db, current_user)
-
-    if file.content_type != "application/pdf":
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Only PDF files are allowed"
-        )
-
-    contents = file.file.read()
-    if len(contents) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail="File too large. Maximum allowed size is 5 MB"
-        )
+    contents = _read_pdf_upload(file)
 
     upload_dir = get_upload_dir()
     app_subdir = f"app_{application.id}"
     target_dir = os.path.join(upload_dir, app_subdir)
     os.makedirs(target_dir, exist_ok=True)
 
-    if application.resume_path:
-        try:
-            old_abs = safe_path(application.resume_path)
-            if os.path.exists(old_abs):
-                os.remove(old_abs)
-        except Exception:
-            pass
+    _delete_stored_file(application.resume_path)
 
     original_name = sanitize_pdf_filename(file.filename)
     rel_path = f"{app_subdir}/{original_name}"
@@ -276,7 +267,7 @@ def download_application_resume(
             detail="Resume file not found on server"
         )
 
-    display_name = os.path.basename(application.resume_path)
+    display_name = sanitize_pdf_filename(os.path.basename(application.resume_path))
     if inline:
         return FileResponse(
             path=abs_path,
@@ -309,12 +300,7 @@ def delete_application_resume(
             detail="No resume uploaded for this application"
         )
 
-    try:
-        abs_path = safe_path(application.resume_path)
-        if os.path.exists(abs_path):
-            os.remove(abs_path)
-    except Exception:
-        pass
+    _delete_stored_file(application.resume_path)
 
     application.resume_path = None
     db.commit()

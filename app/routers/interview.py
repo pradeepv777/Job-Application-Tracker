@@ -8,6 +8,7 @@ from app import models
 from app.schemas import (
     InterviewCreate,
     InterviewRead,
+    InterviewWithAppRead,
     InterviewUpdate,
 )
 
@@ -15,6 +16,40 @@ router = APIRouter(
     prefix="/interviews",
     tags=["Interviews"]
 )
+
+
+@router.get(
+    "",
+    response_model=list[InterviewWithAppRead],
+    summary="Get all interviews for the current user",
+    status_code=status.HTTP_200_OK
+)
+def get_all_interviews(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    rows = (
+        db.query(models.Interview, models.Application.company, models.Application.role)
+        .join(models.Application, models.Interview.application_id == models.Application.id)
+        .filter(models.Application.user_id == current_user.id)
+        .order_by(models.Interview.date.desc(), models.Interview.time.desc())
+        .all()
+    )
+    return [
+        InterviewWithAppRead(
+            id=inv.id,
+            application_id=inv.application_id,
+            round=inv.round,
+            date=inv.date,
+            time=inv.time,
+            interviewer=inv.interviewer,
+            notes=inv.notes,
+            result=inv.result,
+            company=company,
+            role=role,
+        )
+        for inv, company, role in rows
+    ]
 
 
 @router.post(

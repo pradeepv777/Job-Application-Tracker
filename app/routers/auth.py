@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from slowapi import Limiter
 from slowapi.util import get_remote_address
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -11,6 +12,7 @@ from app.auth.hashing import hash_password, verify_password
 from app.auth.jwt_handler import create_access_token
 from app.models.user import User
 
+# shortcut: in-memory rate-limit storage resets on restart and is per worker; switch to Redis when scaling past 1 worker.
 limiter = Limiter(key_func=get_remote_address)
 
 router = APIRouter(
@@ -28,9 +30,10 @@ def register(
     user: UserCreate,
     db: Session = Depends(get_db)
 ):
+    email = user.email.strip().lower()
     existing_user = (
         db.query(models.User)
-        .filter(models.User.email == user.email)
+        .filter(models.User.email == email)
         .first()
     )
 
@@ -44,12 +47,19 @@ def register(
 
     db_user = models.User(
         name=user.name,
-        email=user.email,
+        email=email,
         hashed_password=hashed_pw
     )
 
     db.add(db_user)  #insert obj
-    db.commit() 
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Registration failed. Please check your details."
+        )
     db.refresh(db_user) # update db_user obj
     # hash password, store login details, commit and return success message
     return RegisterResponse(message="User registered successfully")
@@ -65,9 +75,10 @@ def login(
     form_data: OAuth2PasswordRequestForm = Depends(), # for login credentials
     db: Session = Depends(get_db)
 ):
+    email = form_data.username.strip().lower()
     db_user = (
         db.query(User)
-        .filter(User.email == form_data.username)
+        .filter(User.email == email)
         .first()
     )
 

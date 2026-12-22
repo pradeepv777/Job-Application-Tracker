@@ -6,4 +6,6 @@ __pycache__/
 .env.*
 .pytest_cache/
 *.pyc
-Notes/
+Docs/
+frontend/
+uploads/

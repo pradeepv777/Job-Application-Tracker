@@ -15,5 +15,6 @@ from .user import (
 from .interview import (
     InterviewCreate,
     InterviewRead,
+    InterviewWithAppRead,
     InterviewUpdate,
 )

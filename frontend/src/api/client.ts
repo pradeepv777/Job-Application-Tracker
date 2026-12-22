@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 type UnauthorizedHandler = () => void;
 let onUnauthorizedCallback: UnauthorizedHandler | null = null;
@@ -148,4 +148,27 @@ export async function downloadFile(endpoint: string, defaultFilename: string = '
   link.click();
   link.remove();
   window.URL.revokeObjectURL(downloadUrl);
+}
+
+// Fetch a protected PDF as an object URL, reusing the 401 session-expiry handler
+export async function fetchBlobUrl(endpoint: string, errorMessage: string = 'Could not load file preview.'): Promise<string> {
+  const token = getToken();
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
+  if (response.status === 401) {
+    removeToken();
+    if (onUnauthorizedCallback) {
+      onUnauthorizedCallback();
+    }
+    throw new ApiError('Your session has expired. Please log in again.', 401);
+  }
+
+  if (!response.ok) {
+    throw new ApiError(errorMessage, response.status);
+  }
+
+  const blob = await response.blob();
+  return URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
 }

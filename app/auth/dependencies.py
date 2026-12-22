@@ -23,9 +23,17 @@ def get_current_user(
             detail="Invalid or expired token"
         )
 
+    try:
+        uid = int(user_id)
+    except (ValueError, TypeError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token"
+        )
+
     user = (
         db.query(User)
-        .filter(User.id == int(user_id))
+        .filter(User.id == uid)
         .first()
     )
 

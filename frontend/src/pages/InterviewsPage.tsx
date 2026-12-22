@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { applicationsApi } from '../api/applications';
 import { interviewsApi } from '../api/interviews';
-import { ApplicationRead } from '../types/application';
-import { InterviewRead, InterviewCreate, InterviewUpdate } from '../types/interview';
+import { InterviewRead, InterviewWithAppRead, InterviewCreate, InterviewUpdate } from '../types/interview';
 import { InterviewCard } from '../components/interviews/InterviewCard';
 import { InterviewFormModal } from '../components/interviews/InterviewFormModal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -12,14 +11,9 @@ import { Button } from '../components/ui/Button';
 import { useToast } from '../context/ToastContext';
 import { CalendarCheck, Plus, Clock, CheckCircle, XCircle } from 'lucide-react';
 
-interface EnrichedInterview extends InterviewRead {
-  company: string;
-  role: string;
-}
-
 export const InterviewsPage: React.FC = () => {
-  const [interviews, setInterviews] = useState<EnrichedInterview[]>([]);
-  const [applications, setApplications] = useState<ApplicationRead[]>([]);
+  const [interviews, setInterviews] = useState<InterviewWithAppRead[]>([]);
+  const [hasApplications, setHasApplications] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,36 +32,12 @@ export const InterviewsPage: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      // 1. Fetch user's applications
-      const appsRes = await applicationsApi.getApplications({ limit: 100 });
-      const appsList = appsRes.items;
-      setApplications(appsList);
-
-      if (appsList.length === 0) {
-        setInterviews([]);
-        return;
-      }
-
-      // 2. Fetch interviews for each application using GET /interviews/application/{app_id}
-      const interviewPromises = appsList.map(async (app) => {
-        try {
-          const list = await interviewsApi.getApplicationInterviews(app.id);
-          return list.map((inv) => ({
-            ...inv,
-            company: app.company,
-            role: app.role,
-          }));
-        } catch {
-          return [];
-        }
-      });
-
-      const results = await Promise.all(interviewPromises);
-      const flattened = results.flat();
-
-      // Sort by date (descending)
-      flattened.sort((a, b) => new Date(`${b.date}T${b.time}`).getTime() - new Date(`${a.date}T${a.time}`).getTime());
-      setInterviews(flattened);
+      const [allInterviews, appsRes] = await Promise.all([
+        interviewsApi.getAllInterviews(),
+        applicationsApi.getApplications({ page: 1, limit: 1 }),
+      ]);
+      setHasApplications(appsRes.total > 0);
+      setInterviews(allInterviews);
     } catch (err: any) {
       setError(err.message || 'Failed to load interviews.');
     } finally {
@@ -152,7 +122,7 @@ export const InterviewsPage: React.FC = () => {
         <Button
           variant="primary"
           onClick={() => {
-            if (applications.length === 0) {
+            if (!hasApplications) {
               showError('No Applications', 'Please create an application first before scheduling an interview.');
               return;
             }
@@ -270,11 +240,11 @@ export const InterviewsPage: React.FC = () => {
               : `No ${activeTab} interviews`
           }
           description={
-            applications.length === 0
+            !hasApplications
               ? 'You need to create at least one application before scheduling interviews.'
               : 'Add upcoming rounds, interviewers, and times to stay prepared.'
           }
-          actionText={applications.length > 0 ? 'Schedule Interview' : undefined}
+          actionText={hasApplications ? 'Schedule Interview' : undefined}
           onAction={() => {
             setEditingInterview(null);
             setIsFormOpen(true);

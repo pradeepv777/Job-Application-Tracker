@@ -29,3 +29,8 @@ export interface InterviewRead {
   notes: string;
   result: InterviewResult;
 }
+
+export interface InterviewWithAppRead extends InterviewRead {
+  company: string;
+  role: string;
+}

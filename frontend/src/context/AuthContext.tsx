@@ -28,7 +28,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return saved ? JSON.parse(saved) : null;
   });
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const { showError, showInfo } = useToast();
+  const { showError } = useToast();
 
   const logout = useCallback(() => {
     removeToken();
@@ -55,10 +55,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setToken(response.access_token);
     setTokenState(response.access_token);
 
-    // Save user presentation info
+    // Save user presentation info; read localStorage so a fresh register() name isn't lost before state updates
+    const normalizedEmail = email.trim().toLowerCase();
+    const rawSaved = localStorage.getItem('user_meta');
+    const savedMeta: UserInfo | null = rawSaved ? JSON.parse(rawSaved) : user;
+    const cachedName = savedMeta?.email.trim().toLowerCase() === normalizedEmail ? savedMeta.name : undefined;
     const userInfo: UserInfo = {
-      email,
-      name: user?.name || email.split('@')[0],
+      email: normalizedEmail,
+      name: cachedName || normalizedEmail.split('@')[0],
     };
     localStorage.setItem('user_meta', JSON.stringify(userInfo));
     setUser(userInfo);

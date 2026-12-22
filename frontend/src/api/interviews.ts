@@ -2,10 +2,15 @@ import { request } from './client';
 import {
   InterviewCreate,
   InterviewRead,
+  InterviewWithAppRead,
   InterviewUpdate,
 } from '../types/interview';
 
 export const interviewsApi = {
+  getAllInterviews: async (): Promise<InterviewWithAppRead[]> => {
+    return request<InterviewWithAppRead[]>('/interviews');
+  },
+
   createInterview: async (data: InterviewCreate): Promise<InterviewRead> => {
     return request<InterviewRead>('/interviews', {
       method: 'POST',
