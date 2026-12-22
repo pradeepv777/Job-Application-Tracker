@@ -70,7 +70,7 @@ app.include_router(interview.router)
 app.include_router(analytics.router)
 
 
-# Health check endpoint
-@app.get("/health", tags=["Health"], include_in_schema=True)
+# Health check endpoint (GET + HEAD for uptime pingers)
+@app.api_route("/health", methods=["GET", "HEAD"], tags=["Health"], include_in_schema=True)
 def health():
     return {"status": "ok"}

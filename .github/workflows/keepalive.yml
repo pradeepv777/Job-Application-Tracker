@@ -1,0 +1,14 @@
+name: Keepalive Ping
+
+on:
+  schedule:
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: ${{ vars.RENDER_HEALTH_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render /health (HEAD)
+        run: curl -fsSI --max-time 20 "${{ vars.RENDER_HEALTH_URL }}"
