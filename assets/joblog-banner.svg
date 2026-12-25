@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="joblog-title joblog-desc">
+  <title id="joblog-title">JobLog - Job search workspace</title>
+  <desc id="joblog-desc">Ink and Indigo JobLog banner featuring the angular ledger J mark, JobLog wordmark, and Job search workspace tagline.</desc>
+  <defs>
+    <style type="text/css">
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap');
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1278" height="318" rx="22" fill="#F8F9FB" stroke="#E2E8F0" stroke-width="2"/>
+
+  <!-- Centered Primary Lockup matching Figma "JobLog · Brand identity" (2:2) -->
+  <g transform="translate(390, 88)">
+    <!-- Exact JobLog ledger mark (#354D9B) -->
+    <g transform="translate(0, 12) scale(1.85)">
+      <path d="M48 0H64V49L49 64H15L0 49V42H15L24 51H40L48 43V0Z" fill="#354D9B"/>
+      <path d="M0 0H38V12H0V0Z" fill="#354D9B"/>
+      <path d="M0 21H31V33H0V21Z" fill="#354D9B"/>
+    </g>
+
+    <!-- Wordmark + subtitle -->
+    <g transform="translate(152, 84)">
+      <text x="0" y="0" font-family="Plus Jakarta Sans, Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="90" font-weight="800" letter-spacing="-3" fill="#111827">JobLog</text>
+      <text x="4" y="42" font-family="Plus Jakarta Sans, Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="500" fill="#525B6B">Job search workspace</text>
+    </g>
+  </g>
+</svg>
