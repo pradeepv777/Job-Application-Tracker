@@ -72,7 +72,7 @@ export const AuthSplitView: React.FC<AuthSplitViewProps> = ({ defaultMode }) => 
             height={40}
             style={{ display: 'block', marginBottom: '1.35rem' }}
           />
-          <div className="joblog-auth-eyebrow">THE JOB SEARCH WORKSPACE</div>
+          <div className="joblog-auth-eyebrow">JOB APPLICATION MANAGER</div>
           <h1 className="joblog-auth-headline">
             Make your<br />next move.
           </h1>

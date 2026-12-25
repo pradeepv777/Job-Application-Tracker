@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="joblog-title joblog-desc">
-  <title id="joblog-title">JobLog - Job search workspace</title>
-  <desc id="joblog-desc">Ink and Indigo JobLog banner featuring the angular ledger J mark, JobLog wordmark, and Job search workspace tagline.</desc>
+  <title id="joblog-title">JobLog - Job Application Manager</title>
+  <desc id="joblog-desc">Ink and Indigo JobLog banner featuring the angular ledger J mark, JobLog wordmark, and Job application manager tagline.</desc>
   <defs>
     <style type="text/css">
       @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap');
@@ -21,7 +21,7 @@
     <!-- Wordmark + subtitle -->
     <g transform="translate(152, 84)">
       <text x="0" y="0" font-family="Plus Jakarta Sans, Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="90" font-weight="800" letter-spacing="-3" fill="#111827">JobLog</text>
-      <text x="4" y="42" font-family="Plus Jakarta Sans, Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="500" fill="#525B6B">Job search workspace</text>
+      <text x="4" y="42" font-family="Plus Jakarta Sans, Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="500" fill="#525B6B">Job application manager</text>
     </g>
   </g>
 </svg>

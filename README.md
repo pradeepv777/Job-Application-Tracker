@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="assets/joblog-banner.png" alt="JobLog - Job search workspace" width="100%" />
+  <img src="assets/joblog-banner.png" alt="JobLog - Job Application Manager" width="100%" />
 </p>
 
 # JobLog
 
 ![Tests](https://github.com/pradeepv777/Job-Application-Tracker/actions/workflows/test.yml/badge.svg)
 
-A private, full-stack job search workspace for managing applications, interview rounds, tailored PDF resumes, ATS keyword checks, and pipeline analytics in one place.
+A private, full-stack job application manager for tracking applications, interview rounds, tailored PDF resumes, ATS keyword checks, and pipeline analytics in one place.
 
 **Live App:** [Open JobLog](https://job-application-tracker-frontend-tjrm.onrender.com) · [Swagger API Docs](https://job-application-tracker-tpb0.onrender.com/docs)
 

@@ -55,7 +55,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             />
             <div>
               <div className="sidebar-brand-title" style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.03em' }}>JobLog</div>
-              <div className="sidebar-brand-sub">Job search workspace</div>
+              <div className="sidebar-brand-sub">Job application manager</div>
             </div>
           </div>
         </div>
