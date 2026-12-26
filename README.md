@@ -8,7 +8,7 @@
 
 A private, full-stack job application manager for tracking applications, interview rounds, tailored PDF resumes, ATS keyword checks, and pipeline analytics in one place.
 
-**Live App:** [Open JobLog](https://job-application-tracker-frontend-tjrm.onrender.com) · [Swagger API Docs](https://job-application-tracker-tpb0.onrender.com/docs)
+**Live App:** [Open JobLog](https://joblog-p1xm.onrender.com/) · [Swagger API Docs](https://job-application-tracker-tpb0.onrender.com/docs)
 
 ## Introduction
 
