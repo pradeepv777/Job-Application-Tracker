@@ -116,7 +116,7 @@ export const InterviewFormModal: React.FC<InterviewFormModalProps> = ({
 
   const appOptions = applications.map((a) => ({
     value: a.id.toString(),
-    label: `${a.company} — ${a.role}`,
+    label: `${a.company} - ${a.role}`,
   }));
 
   return (

@@ -138,7 +138,7 @@ export const ApplicationTable: React.FC<ApplicationTableProps> = ({
                       </button>
                     </div>
                   ) : (
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)' }}>—</span>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-subtle)' }}>-</span>
                   )}
                 </td>
                 <td style={{ textAlign: 'right' }}>

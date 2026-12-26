@@ -37,7 +37,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   useEffect(() => {
-    // Set up global 401 interceptor
+    // Set up global 401 interceptor (only fires for expired authenticated sessions)
     setOnUnauthorized(() => {
       logout();
       showError('Session Expired', 'Your session has expired. Please log in again.');

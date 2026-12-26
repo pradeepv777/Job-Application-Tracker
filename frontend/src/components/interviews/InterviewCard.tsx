@@ -48,7 +48,7 @@ export const InterviewCard: React.FC<InterviewCardProps> = ({
             >
               <Building size={14} />
               <span>
-                {companyName} {roleTitle ? `— ${roleTitle}` : ''}
+                {companyName} {roleTitle ? `· ${roleTitle}` : ''}
               </span>
             </div>
           )}

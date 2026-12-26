@@ -223,7 +223,7 @@ export const ApplicationFormModal: React.FC<ApplicationFormModalProps> = ({
 
         <div className="form-group">
           <label className="form-label" htmlFor="application-jd-input">
-            Job Description (optional — enables ATS Keyword Match)
+            Job Description (optional)
           </label>
           <textarea
             id="application-jd-input"
@@ -234,6 +234,9 @@ export const ApplicationFormModal: React.FC<ApplicationFormModalProps> = ({
             rows={3}
             style={{ height: 'auto', padding: '0.65rem 0.9rem', resize: 'vertical' }}
           />
+          <span style={{ fontSize: '0.775rem', color: 'var(--text-subtle)' }}>
+            Optional. Lets you run ATS keyword matching against your attached resume PDF.
+          </span>
         </div>
 
         <div className="modal-actions">

@@ -6,6 +6,7 @@ export const authApi = {
     return request<RegisterResponse>('/auth/register', {
       method: 'POST',
       body: JSON.stringify(data),
+      skipAuthRedirect: true,
     });
   },
 
@@ -21,6 +22,7 @@ export const authApi = {
         'Content-Type': 'application/x-www-form-urlencoded',
       },
       body: formData.toString(),
+      skipAuthRedirect: true,
     });
   },
 };

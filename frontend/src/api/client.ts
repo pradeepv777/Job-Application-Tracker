@@ -34,35 +34,77 @@ export const removeToken = (): void => {
 
 interface RequestOptions extends RequestInit {
   isFormData?: boolean;
+  skipAuthRedirect?: boolean;
 }
 
+let hasNotifiedUnauthorized = false;
+
+const handleUnauthorized = () => {
+  if (hasNotifiedUnauthorized) return;
+  hasNotifiedUnauthorized = true;
+  removeToken();
+  if (onUnauthorizedCallback) {
+    onUnauthorizedCallback();
+  }
+  setTimeout(() => {
+    hasNotifiedUnauthorized = false;
+  }, 500);
+};
+
+const parseErrorDetail = async (response: Response): Promise<{ message: string | null; data: unknown }> => {
+  let message: string | null = null;
+  let data: unknown = null;
+
+  try {
+    data = await response.json();
+    if (typeof data === 'object' && data !== null) {
+      const dict = data as Record<string, unknown>;
+      if (typeof dict.detail === 'string' && dict.detail.trim()) {
+        message = dict.detail.trim();
+      } else if (Array.isArray(dict.detail) && dict.detail.length > 0) {
+        const firstErr = dict.detail[0];
+        message = firstErr.msg
+          ? `${firstErr.loc?.slice(-1)[0] || 'Field'}: ${firstErr.msg}`
+          : 'Invalid input provided.';
+      }
+    }
+  } catch {
+    // Not a JSON response
+  }
+
+  return { message, data };
+};
+
 export async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+  const { isFormData, skipAuthRedirect, ...fetchOptions } = options;
   const url = `${API_BASE_URL}${endpoint}`;
   const headers: Record<string, string> = {
-    ...(options.headers as Record<string, string>),
+    ...(fetchOptions.headers as Record<string, string>),
   };
 
-  const token = getToken();
+  const token = skipAuthRedirect ? null : getToken();
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  if (!options.isFormData && !headers['Content-Type'] && options.body && typeof options.body === 'string') {
+  if (!isFormData && !headers['Content-Type'] && fetchOptions.body && typeof fetchOptions.body === 'string') {
     headers['Content-Type'] = 'application/json';
   }
 
   try {
     const response = await fetch(url, {
-      ...options,
+      ...fetchOptions,
       headers,
     });
 
     if (response.status === 401) {
-      removeToken();
-      if (onUnauthorizedCallback) {
-        onUnauthorizedCallback();
+      if (!skipAuthRedirect && token) {
+        handleUnauthorized();
+        throw new ApiError('Your session has expired. Please log in again.', 401);
       }
-      throw new ApiError('Your session has expired. Please log in again.', 401);
+
+      const { message, data } = await parseErrorDetail(response);
+      throw new ApiError(message || 'Incorrect email or password.', 401, data);
     }
 
     if (response.status === 204) {
@@ -70,40 +112,28 @@ export async function request<T>(endpoint: string, options: RequestOptions = {})
     }
 
     if (!response.ok) {
-      let errorMessage = 'An unexpected error occurred.';
-      let errorData: unknown = null;
+      const { message, data } = await parseErrorDetail(response);
+      let errorMessage = message;
 
-      try {
-        errorData = await response.json();
-        if (typeof errorData === 'object' && errorData !== null) {
-          const dict = errorData as Record<string, unknown>;
-          if (typeof dict.detail === 'string') {
-            errorMessage = dict.detail;
-          } else if (Array.isArray(dict.detail) && dict.detail.length > 0) {
-            // FastAPI validation errors array
-            const firstErr = dict.detail[0];
-            errorMessage = firstErr.msg ? `${firstErr.loc?.slice(-1)[0] || 'Field'}: ${firstErr.msg}` : 'Invalid input provided.';
-          }
+      if (!errorMessage) {
+        if (response.status === 400) {
+          errorMessage = 'Bad request. Please verify your input.';
+        } else if (response.status === 403) {
+          errorMessage = 'You are not authorized to perform this action.';
+        } else if (response.status === 404) {
+          errorMessage = 'Requested resource was not found.';
+        } else if (response.status === 413) {
+          errorMessage = 'File is too large. Maximum size is 5 MB.';
+        } else if (response.status === 429) {
+          errorMessage = 'Too many requests. Please try again shortly.';
+        } else if (response.status >= 500) {
+          errorMessage = 'Something went wrong on the server.';
+        } else {
+          errorMessage = 'An unexpected error occurred.';
         }
-      } catch {
-        // Not a JSON response
       }
 
-      if (response.status === 400 && !errorMessage) {
-        errorMessage = 'Bad request. Please verify your input.';
-      } else if (response.status === 403) {
-        errorMessage = 'You are not authorized to perform this action.';
-      } else if (response.status === 404) {
-        errorMessage = 'Requested resource was not found.';
-      } else if (response.status === 413) {
-        errorMessage = 'File is too large. Maximum size is 5 MB.';
-      } else if (response.status === 429) {
-        errorMessage = 'Too many requests. Please try again shortly.';
-      } else if (response.status >= 500) {
-        errorMessage = 'Something went wrong on the server.';
-      }
-
-      throw new ApiError(errorMessage, response.status, errorData);
+      throw new ApiError(errorMessage, response.status, data);
     }
 
     return await response.json();
@@ -128,11 +158,11 @@ export async function downloadFile(endpoint: string, defaultFilename: string = '
   const response = await fetch(url, { headers });
 
   if (response.status === 401) {
-    removeToken();
-    if (onUnauthorizedCallback) {
-      onUnauthorizedCallback();
+    if (token) {
+      handleUnauthorized();
+      throw new ApiError('Your session has expired. Please log in again.', 401);
     }
-    throw new ApiError('Your session has expired. Please log in again.', 401);
+    throw new ApiError('Please sign in to download this file.', 401);
   }
 
   if (!response.ok) {
@@ -158,11 +188,11 @@ export async function fetchBlobUrl(endpoint: string, errorMessage: string = 'Cou
   });
 
   if (response.status === 401) {
-    removeToken();
-    if (onUnauthorizedCallback) {
-      onUnauthorizedCallback();
+    if (token) {
+      handleUnauthorized();
+      throw new ApiError('Your session has expired. Please log in again.', 401);
     }
-    throw new ApiError('Your session has expired. Please log in again.', 401);
+    throw new ApiError('Please sign in to view this file.', 401);
   }
 
   if (!response.ok) {

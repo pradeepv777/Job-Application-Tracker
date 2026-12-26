@@ -213,7 +213,7 @@ export const DashboardPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <CalendarCheck size={18} color="var(--accent)" />
             <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-main)' }}>
-              Next interview: <strong>{nextInterview.company}</strong> — {nextInterview.interview.round} on{' '}
+              Next interview: <strong>{nextInterview.company}</strong>, {nextInterview.interview.round} on{' '}
               <span className="tabular-num">{nextInterview.interview.date}</span> at{' '}
               <span className="tabular-num">{nextInterview.interview.time.slice(0, 5)}</span>
             </div>

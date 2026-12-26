@@ -125,7 +125,7 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={app ? `${app.company} — Application Details` : 'Application Details'}
+      title={app ? `${app.company} - Application Details` : 'Application Details'}
       maxWidth="620px"
     >
       {isLoading ? (
@@ -304,12 +304,12 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
                     />
                   </div>
                   {atsResult.matched_keywords.length > 0 && (
-                    <div style={{ fontSize: '0.76rem', color: 'var(--status-offer-text)' }}>
+                    <div style={{ fontSize: '0.76rem', color: '#15803d' }}>
                       <strong>Matched:</strong> {atsResult.matched_keywords.join(', ')}
                     </div>
                   )}
                   {atsResult.missing_keywords.length > 0 && (
-                    <div style={{ fontSize: '0.76rem', color: 'var(--status-rejected-text)' }}>
+                    <div style={{ fontSize: '0.76rem', color: '#b91c1c' }}>
                       <strong>Missing:</strong> {atsResult.missing_keywords.join(', ')}
                     </div>
                   )}

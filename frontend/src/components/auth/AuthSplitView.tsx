@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { ApiError } from '../../api/client';
 
 interface AuthSplitViewProps {
   defaultMode: 'login' | 'register';
@@ -12,12 +14,13 @@ export const AuthSplitView: React.FC<AuthSplitViewProps> = ({ defaultMode }) => 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { login, register } = useAuth();
-  const { showSuccess, showError } = useToast();
+  const { showSuccess } = useToast();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -25,11 +28,11 @@ export const AuthSplitView: React.FC<AuthSplitViewProps> = ({ defaultMode }) => 
     setError(null);
 
     if (isRegister && !name.trim()) {
-      setError('Name is required.');
+      setError('Please enter your name.');
       return;
     }
     if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) {
-      setError('Enter a valid email address.');
+      setError('Please enter a valid email address.');
       return;
     }
     if (isRegister && password.length < 8) {
@@ -37,7 +40,7 @@ export const AuthSplitView: React.FC<AuthSplitViewProps> = ({ defaultMode }) => 
       return;
     }
     if (!isRegister && !password) {
-      setError('Password is required.');
+      setError('Please enter your password.');
       return;
     }
 
@@ -45,17 +48,29 @@ export const AuthSplitView: React.FC<AuthSplitViewProps> = ({ defaultMode }) => 
     try {
       if (isRegister) {
         await register({ name: name.trim(), email: email.trim(), password });
-        showSuccess('Account created', 'You can now sign in with your credentials.');
+        showSuccess('Account created', 'You can now sign in with your email and password.');
         navigate('/login');
       } else {
         await login(email.trim(), password, rememberMe);
         showSuccess('Welcome back', 'Signed in to JobLog.');
         navigate('/dashboard');
       }
-    } catch (err: any) {
-      const msg = err.message || (isRegister ? 'Registration failed.' : 'Invalid email or password.');
-      setError(msg);
-      showError(isRegister ? 'Registration failed' : 'Sign in failed', msg);
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        if (!isRegister && err.status === 401) {
+          setError('Incorrect email or password. Please check your credentials and try again.');
+        } else if (err.status === 429) {
+          setError('Too many attempts. Please wait a minute and try again.');
+        } else {
+          setError(err.message);
+        }
+      } else {
+        setError(
+          isRegister
+            ? 'Could not create your account. Please try again.'
+            : 'Unable to sign in right now. Please try again.'
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -122,7 +137,8 @@ export const AuthSplitView: React.FC<AuthSplitViewProps> = ({ defaultMode }) => 
           <form onSubmit={handleSubmit} className="joblog-auth-form" noValidate>
             {error && (
               <div className="auth-error-banner" role="alert">
-                {error}
+                <AlertCircle size={16} aria-hidden="true" style={{ flexShrink: 0, marginTop: '1px' }} />
+                <span>{error}</span>
               </div>
             )}
 
@@ -156,15 +172,27 @@ export const AuthSplitView: React.FC<AuthSplitViewProps> = ({ defaultMode }) => 
 
             <div className="joblog-field">
               <label htmlFor="auth-password">Password</label>
-              <input
-                id="auth-password"
-                type="password"
-                placeholder={isRegister ? 'At least 8 characters' : 'Enter your password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete={isRegister ? 'new-password' : 'current-password'}
-                required
-              />
+              <div className="password-input-wrap">
+                <input
+                  id="auth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder={isRegister ? 'At least 8 characters' : 'Enter your password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={isRegister ? 'new-password' : 'current-password'}
+                  required
+                />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </div>
 
             {!isRegister && (
