@@ -1,6 +1,12 @@
 import { request } from './client';
 import { RegisterRequest, RegisterResponse, TokenResponse } from '../types/auth';
 
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+}
+
 export const authApi = {
   register: async (data: RegisterRequest): Promise<RegisterResponse> => {
     return request<RegisterResponse>('/auth/register', {
@@ -24,5 +30,9 @@ export const authApi = {
       body: formData.toString(),
       skipAuthRedirect: true,
     });
+  },
+
+  me: async (): Promise<AuthUser> => {
+    return request<AuthUser>('/auth/me');
   },
 };

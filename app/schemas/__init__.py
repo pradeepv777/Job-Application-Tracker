@@ -8,6 +8,7 @@ from .application import (
 
 from .user import (
     UserCreate,
+    UserRead,
     RegisterResponse,
     TokenResponse,
 )

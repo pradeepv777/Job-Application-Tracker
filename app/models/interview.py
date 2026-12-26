@@ -11,7 +11,8 @@ class Interview(Base):
 
     application_id = Column(
         Integer,
-        ForeignKey("applications.id")
+        ForeignKey("applications.id"),
+        nullable=False,
     )
 
     round = Column(String, nullable=False)

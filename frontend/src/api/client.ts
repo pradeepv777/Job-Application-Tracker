@@ -20,16 +20,20 @@ export class ApiError extends Error {
 }
 
 export const getToken = (): string | null => {
-  return localStorage.getItem('access_token');
+  return localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
 };
 
-export const setToken = (token: string): void => {
-  localStorage.setItem('access_token', token);
+export const setToken = (token: string, rememberMe: boolean = true): void => {
+  localStorage.removeItem('access_token');
+  sessionStorage.removeItem('access_token');
+  (rememberMe ? localStorage : sessionStorage).setItem('access_token', token);
 };
 
 export const removeToken = (): void => {
   localStorage.removeItem('access_token');
+  sessionStorage.removeItem('access_token');
   localStorage.removeItem('user_meta');
+  sessionStorage.removeItem('user_meta');
 };
 
 interface RequestOptions extends RequestInit {

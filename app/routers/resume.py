@@ -1,3 +1,4 @@
+import logging
 import os
 import re
 import uuid
@@ -5,6 +6,8 @@ from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, status
 from fastapi.responses import FileResponse
 from pypdf import PdfReader
 from sqlalchemy.orm import Session
+
+logger = logging.getLogger(__name__)
 
 from app.database import get_db
 from app.auth.dependencies import get_current_user
@@ -18,6 +21,8 @@ router = APIRouter(
 )
 
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
+MAX_ATS_PAGES = 20
+MAX_ATS_CHARS = 100_000
 
 
 def get_upload_dir() -> str:
@@ -76,8 +81,8 @@ def _delete_stored_file(rel_path: str | None) -> None:
         abs_path = safe_path(rel_path)
         if os.path.exists(abs_path):
             os.remove(abs_path)
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.warning("Failed to delete stored file %s: %s", rel_path, exc)
 
 
 @router.post("/upload", summary="Upload resume", status_code=status.HTTP_201_CREATED)
@@ -91,22 +96,22 @@ def upload_resume(
     upload_dir = get_upload_dir()
     os.makedirs(upload_dir, exist_ok=True)
 
-    _delete_stored_file(current_user.resume_path)
-
-    # Store only the filename — portable across environments
-    filename = f"{current_user.id}_{uuid.uuid4().hex}.pdf" # eg. 5_a8f3c21e9b7d4e1a.pdf
+    # Write new file first and commit before deleting the old one to prevent data loss
+    old_path = current_user.resume_path
+    filename = f"{current_user.id}_{uuid.uuid4().hex}.pdf"
     abs_path = os.path.join(upload_dir, filename)
-    """
-    if 2 resume have same name so it will overwrite
-    """
-    with open(abs_path, "wb") as buffer: #wb -> write binary
+    with open(abs_path, "wb") as buffer:
         buffer.write(contents)
 
-    # Save relative filename only
     current_user.resume_path = filename
-
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        _delete_stored_file(filename)
+        raise
     db.refresh(current_user)
+    _delete_stored_file(old_path)
 
     return {
         "message": "Resume uploaded successfully",
@@ -223,17 +228,23 @@ def upload_application_resume(
     target_dir = os.path.join(upload_dir, app_subdir)
     os.makedirs(target_dir, exist_ok=True)
 
-    _delete_stored_file(application.resume_path)
-
+    old_path = application.resume_path
     original_name = sanitize_pdf_filename(file.filename)
-    rel_path = f"{app_subdir}/{original_name}"
+    stored_name = f"{uuid.uuid4().hex[:8]}_{original_name}"
+    rel_path = f"{app_subdir}/{stored_name}"
     abs_path = safe_path(rel_path)
     with open(abs_path, "wb") as buffer:
         buffer.write(contents)
 
     application.resume_path = rel_path
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        _delete_stored_file(rel_path)
+        raise
     db.refresh(application)
+    _delete_stored_file(old_path)
 
     return {
         "message": "Application resume uploaded successfully",
@@ -267,7 +278,8 @@ def download_application_resume(
             detail="Resume file not found on server"
         )
 
-    display_name = sanitize_pdf_filename(os.path.basename(application.resume_path))
+    base_name = re.sub(r"^[0-9a-f]{8}_", "", os.path.basename(application.resume_path))
+    display_name = sanitize_pdf_filename(base_name)
     if inline:
         return FileResponse(
             path=abs_path,
@@ -359,8 +371,24 @@ def get_application_ats_match(
             detail="Resume file not found on server"
         )
 
-    reader = PdfReader(abs_path)
-    resume_text = "\n".join(page.extract_text() or "" for page in reader.pages).lower()
+    try:
+        reader = PdfReader(abs_path)
+        chunks: list[str] = []
+        total_chars = 0
+        for page in reader.pages[:MAX_ATS_PAGES]:
+            text = page.extract_text() or ""
+            remaining = MAX_ATS_CHARS - total_chars
+            if remaining <= 0:
+                break
+            chunks.append(text[:remaining])
+            total_chars += len(chunks[-1])
+        resume_text = "\n".join(chunks).lower()
+    except Exception as exc:
+        logger.warning("Failed to parse PDF %s for ATS match: %s", abs_path, exc)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Could not read PDF text. Ensure the file is a valid, unencrypted PDF."
+        )
     resume_tokens = set(_extract_keywords(resume_text))
 
     jd_keywords = _extract_keywords(application.job_description)[:40]

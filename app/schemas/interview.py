@@ -33,7 +33,7 @@ class InterviewWithAppRead(InterviewRead):
 
 
 class InterviewUpdate(BaseModel):
-    round: str
+    round: str = Field(min_length=2)
     date: date
     time: time
     interviewer: str

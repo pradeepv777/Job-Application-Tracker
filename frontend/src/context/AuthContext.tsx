@@ -24,8 +24,12 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [token, setTokenState] = useState<string | null>(() => getToken());
   const [user, setUser] = useState<UserInfo | null>(() => {
-    const saved = localStorage.getItem('user_meta');
-    return saved ? JSON.parse(saved) : null;
+    const saved = localStorage.getItem('user_meta') || sessionStorage.getItem('user_meta');
+    try {
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
   });
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const { showError } = useToast();
@@ -44,38 +48,50 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
 
     const storedToken = getToken();
-    if (storedToken) {
-      setTokenState(storedToken);
+    if (!storedToken) {
+      setIsLoading(false);
+      return;
     }
-    setIsLoading(false);
+
+    setTokenState(storedToken);
+    authApi
+      .me()
+      .then((me) => {
+        const info: UserInfo = { email: me.email, name: me.name };
+        const store = localStorage.getItem('access_token') ? localStorage : sessionStorage;
+        store.setItem('user_meta', JSON.stringify(info));
+        setUser(info);
+      })
+      .catch(() => {
+        // 401 is handled by the global interceptor; keep cached metadata for transient network errors
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   }, [logout, showError]);
 
-  const login = async (email: string, password: string, _rememberMe: boolean = true) => {
+  const login = async (email: string, password: string, rememberMe: boolean = true) => {
     const response = await authApi.login(email, password);
-    setToken(response.access_token);
+    setToken(response.access_token, rememberMe);
     setTokenState(response.access_token);
 
-    // Save user presentation info; read localStorage so a fresh register() name isn't lost before state updates
+    const store = rememberMe ? localStorage : sessionStorage;
     const normalizedEmail = email.trim().toLowerCase();
-    const rawSaved = localStorage.getItem('user_meta');
-    const savedMeta: UserInfo | null = rawSaved ? JSON.parse(rawSaved) : user;
-    const cachedName = savedMeta?.email.trim().toLowerCase() === normalizedEmail ? savedMeta.name : undefined;
-    const userInfo: UserInfo = {
-      email: normalizedEmail,
-      name: cachedName || normalizedEmail.split('@')[0],
-    };
-    localStorage.setItem('user_meta', JSON.stringify(userInfo));
+    let userInfo: UserInfo = { email: normalizedEmail, name: normalizedEmail.split('@')[0] };
+    try {
+      const me = await authApi.me();
+      userInfo = { email: me.email, name: me.name };
+    } catch {
+      // Fallback to email prefix if /auth/me fails transiently
+    }
+    localStorage.removeItem('user_meta');
+    sessionStorage.removeItem('user_meta');
+    store.setItem('user_meta', JSON.stringify(userInfo));
     setUser(userInfo);
   };
 
   const register = async (data: RegisterRequest) => {
     await authApi.register(data);
-    // Cache user's name and email for subsequent login
-    const userInfo: UserInfo = {
-      email: data.email,
-      name: data.name,
-    };
-    localStorage.setItem('user_meta', JSON.stringify(userInfo));
   };
 
   return (

@@ -1,188 +1,8 @@
 @import './variables.css';
 
 /* ==========================================================================
-   1. AUTHENTICATION (FAITHFUL RECREATION OF UI REFERENCE IMAGE)
+   1. AUTH FORM & SHARED ERROR UTILITIES
    ========================================================================== */
-
-.auth-viewport {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--bg-main);
-  background-image: radial-gradient(rgba(17, 24, 39, 0.055) 1px, transparent 1px);
-  background-size: 24px 24px;
-  padding: 2rem 1.5rem;
-}
-
-.auth-container {
-  display: flex;
-  width: 100%;
-  max-width: 960px;
-  min-height: 580px;
-  background: var(--bg-card);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--shadow-card);
-  padding: 0.85rem;
-  gap: 1.5rem;
-  position: relative;
-  overflow: hidden;
-}
-
-/* Left Clean Architectural Preview Panel */
-.auth-hero-panel {
-  flex: 1.05;
-  border-radius: var(--radius-xl);
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 2.25rem;
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-main);
-  min-height: 520px;
-}
-
-.auth-hero-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  width: fit-content;
-}
-
-.auth-brand-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-sm);
-  background-color: var(--accent);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.auth-hero-brand span:last-child {
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: -0.02em;
-  color: var(--text-main);
-}
-
-.auth-ledger-preview {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 1.1rem;
-  box-shadow: var(--shadow-md);
-  margin: 1.5rem 0;
-}
-
-.auth-ledger-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.auth-ledger-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--accent-hover);
-  background: var(--accent-light);
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-full);
-}
-
-.auth-ledger-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  padding: 0.85rem 0;
-}
-
-.auth-ledger-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.55rem 0.7rem;
-  border-radius: var(--radius-md);
-  background: var(--bg-main);
-  border: 1px solid var(--border-subtle);
-}
-
-.auth-ledger-company {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-main);
-}
-
-.auth-ledger-role {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.auth-ledger-badge {
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--radius-full);
-  border: 1px solid;
-}
-
-.auth-ledger-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.auth-ledger-stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.76rem;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.auth-hero-content {
-  margin-top: auto;
-}
-
-.auth-hero-title {
-  font-size: 1.65rem;
-  font-weight: 700;
-  line-height: 1.24;
-  letter-spacing: -0.025em;
-  margin-bottom: 0.6rem;
-  color: var(--text-main);
-}
-
-.auth-hero-subtitle {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  line-height: 1.55;
-  max-width: 360px;
-}
-
-/* Right Form Panel */
-.auth-form-panel {
-  flex: 0.95;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 2.25rem 2.75rem 2.25rem 1.25rem;
-}
 
 .password-input-wrap {
   position: relative;
@@ -227,23 +47,6 @@
   font-size: 0.85rem;
   font-weight: 500;
   line-height: 1.45;
-}
-
-.auth-form-header {
-  margin-bottom: 2rem;
-}
-
-.auth-form-title {
-  font-size: 1.85rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: var(--text-main);
-  margin-bottom: 0.4rem;
-}
-
-.auth-form-subtitle {
-  font-size: 0.9rem;
-  color: var(--text-muted);
 }
 
 .auth-form {
@@ -316,73 +119,6 @@
   accent-color: var(--primary);
   border-radius: 4px;
   cursor: pointer;
-}
-
-.auth-divider {
-  display: flex;
-  align-items: center;
-  text-align: center;
-  margin: 1.5rem 0;
-  color: var(--text-subtle);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.auth-divider::before,
-.auth-divider::after {
-  content: '';
-  flex: 1;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.auth-divider span {
-  padding: 0 0.85rem;
-}
-
-.social-auth-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 1.75rem;
-}
-
-.social-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  height: 44px;
-  background: #ffffff;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text-main);
-  transition: all var(--transition-fast);
-}
-
-.social-btn:hover {
-  background-color: #f8fafc;
-  border-color: #cbd5e1;
-}
-
-.auth-switch {
-  text-align: center;
-  font-size: 0.875rem;
-  color: var(--text-muted);
-  margin-top: 1rem;
-}
-
-.auth-switch a {
-  color: var(--accent);
-  font-weight: 600;
-  margin-left: 0.35rem;
-}
-
-.auth-switch a:hover {
-  text-decoration: underline;
 }
 
 /* ==========================================================================
@@ -1072,16 +808,6 @@
    ========================================================================== */
 
 @media (max-width: 860px) {
-  .auth-hero-panel {
-    display: none;
-  }
-  .auth-form-panel {
-    padding: 1.5rem 0.5rem;
-  }
-  .auth-container {
-    max-width: 460px;
-  }
-  
   .app-sidebar {
     position: fixed;
     top: 0;
@@ -1485,8 +1211,7 @@
 .table-wrapper,
 .kanban-column,
 .kanban-card,
-.modal-content,
-.confirm-dialog {
+.modal-card {
   border-width: 1px !important;
   border-color: var(--border-subtle) !important;
   box-shadow: none !important;

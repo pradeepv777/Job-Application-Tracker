@@ -1,5 +1,6 @@
 import math
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_user
@@ -78,9 +79,13 @@ def get_applications(
     )
 
     if search:
+        escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{escaped}%"
         query = query.filter(
-            models.Application.company.ilike(f"%{search}%")# case-insensitive like query
-            #  search like -> ?search=google   == +  google + ==
+            or_(
+                models.Application.company.ilike(pattern, escape="\\"),
+                models.Application.role.ilike(pattern, escape="\\"),
+            )
         )
 
     if status:
@@ -91,15 +96,16 @@ def get_applications(
     sort_columns = {
         "id": models.Application.id,
         "company": models.Application.company,
+        "role": models.Application.role,
         "salary": models.Application.salary,
         "status": models.Application.status,
     }
     sort_column = sort_columns.get(sort_by, models.Application.id)
 
     if order.lower() == "desc":
-        query = query.order_by(sort_column.desc())
+        query = query.order_by(sort_column.desc(), models.Application.id.asc())
     else:
-        query = query.order_by(sort_column.asc())
+        query = query.order_by(sort_column.asc(), models.Application.id.asc())
 
     applications = (  # fetch the results from db
         query
@@ -185,7 +191,9 @@ def update_application(
     application.role = updated_application.role
     application.salary = updated_application.salary
     application.status = updated_application.status
-    application.job_description = updated_application.job_description
+    # Preserve existing job_description when omitted from the payload
+    if "job_description" in updated_application.model_fields_set:
+        application.job_description = updated_application.job_description
 
     db.commit()
     db.refresh(application)
@@ -222,9 +230,10 @@ def delete_application(
             detail="Not authorized"
         )
 
-    if application.resume_path:
-        from app.routers.resume import _delete_stored_file
-        _delete_stored_file(application.resume_path)
-
+    old_resume_path = application.resume_path
     db.delete(application)
     db.commit()
+
+    if old_resume_path:
+        from app.routers.resume import _delete_stored_file
+        _delete_stored_file(old_resume_path)

@@ -3,6 +3,7 @@ import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { resumeApi } from '../../api/resume';
+import { useToast } from '../../context/ToastContext';
 import { Download } from 'lucide-react';
 
 interface ResumePreviewModalProps {
@@ -21,6 +22,16 @@ export const ResumePreviewModal: React.FC<ResumePreviewModalProps> = ({
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { showError } = useToast();
+
+  const handleDownload = async () => {
+    if (applicationId === null) return;
+    try {
+      await resumeApi.downloadApplicationResume(applicationId, filename);
+    } catch (err: any) {
+      showError('Download failed', err.message || 'Could not download PDF.');
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -90,7 +101,7 @@ export const ResumePreviewModal: React.FC<ResumePreviewModalProps> = ({
                 variant="secondary"
                 size="sm"
                 leftIcon={<Download size={14} />}
-                onClick={() => resumeApi.downloadApplicationResume(applicationId, filename)}
+                onClick={handleDownload}
               >
                 Download PDF
               </Button>

@@ -20,10 +20,12 @@ from fastapi.testclient import TestClient
 # Default matches the local dev Postgres (same host/user/pass, different DB).
 # Override via TEST_DATABASE_URL env var in CI or other environments.
 # ---------------------------------------------------------------------------
-TEST_DATABASE_URL = os.getenv(
-    "TEST_DATABASE_URL",
-    "postgresql+psycopg://postgres:root@localhost:5432/test_tracker",
-)
+TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
+if not TEST_DATABASE_URL:
+    raise RuntimeError(
+        "TEST_DATABASE_URL environment variable is required to run tests. "
+        "Example: postgresql+psycopg://postgres:<password>@localhost:5432/test_tracker"
+    )
 
 # ---------------------------------------------------------------------------
 # Patch env vars BEFORE any app module is imported so that:

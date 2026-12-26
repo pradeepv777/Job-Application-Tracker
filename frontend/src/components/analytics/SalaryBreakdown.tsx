@@ -1,5 +1,5 @@
 import React from 'react';
-import { DollarSign, TrendingUp, TrendingDown, Award } from 'lucide-react';
+import { DollarSign, TrendingUp, TrendingDown } from 'lucide-react';
 import { SalaryStats } from '../../types/analytics';
 import { useCurrency } from '../../context/CurrencyContext';
 

@@ -42,10 +42,8 @@ export const InterviewFormModal: React.FC<InterviewFormModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      // Fetch user applications for the dropdown selector
-      applicationsApi.getApplications({ limit: 100 }).then((res) => {
-        setApplications(res.items);
-      });
+      // Fetch all user applications for the dropdown selector
+      applicationsApi.getAllApplications({ sort_by: 'company', order: 'asc' }).then(setApplications);
 
       if (initialData) {
         setApplicationId(initialData.application_id.toString());

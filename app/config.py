@@ -2,6 +2,9 @@ from pydantic_settings import BaseSettings
 from pydantic import field_validator
 
 
+ALLOWED_JWT_ALGORITHMS = {"HS256", "HS384", "HS512"}
+
+
 class Settings(BaseSettings):
     # Database
     DATABASE_URL: str
@@ -32,6 +35,14 @@ class Settings(BaseSettings):
                 "Generate one with: python -c \"import secrets; print(secrets.token_hex(32))\""
             )
         return v
+
+    @field_validator("ALGORITHM")
+    @classmethod
+    def algorithm_must_be_allowed(cls, v: str) -> str:
+        alg = v.strip().upper()
+        if alg not in ALLOWED_JWT_ALGORITHMS:
+            raise ValueError(f"ALGORITHM must be one of {sorted(ALLOWED_JWT_ALGORITHMS)}")
+        return alg
 
     class Config:
         env_file = ".env"

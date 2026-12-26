@@ -34,8 +34,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
       return;
     }
     applicationsApi
-      .getApplications({ page: 1, limit: 30, sort_by: 'id', order: 'desc' })
-      .then((res) => setApps(res.items))
+      .getAllApplications({ sort_by: 'id', order: 'desc' })
+      .then(setApps)
       .catch(() => {});
   }, [isOpen]);
 

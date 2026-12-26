@@ -22,6 +22,20 @@ export const applicationsApi = {
     return request<PaginatedApplicationResponse>(`/applications${query ? `?${query}` : ''}`);
   },
 
+  getAllApplications: async (params?: Omit<ApplicationQueryParams, 'page' | 'limit'>): Promise<ApplicationRead[]> => {
+    const first = await applicationsApi.getApplications({ ...params, page: 1, limit: 100 });
+    const items = [...first.items];
+    if (first.total_pages > 1) {
+      const rest = await Promise.all(
+        Array.from({ length: first.total_pages - 1 }, (_, i) =>
+          applicationsApi.getApplications({ ...params, page: i + 2, limit: 100 })
+        )
+      );
+      for (const pageRes of rest) items.push(...pageRes.items);
+    }
+    return items;
+  },
+
   getApplication: async (id: number): Promise<ApplicationRead> => {
     return request<ApplicationRead>(`/applications/${id}`);
   },

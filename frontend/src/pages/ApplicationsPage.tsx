@@ -40,7 +40,7 @@ export const ApplicationsPage: React.FC = () => {
   // Filters and Sorting
   const [search, setSearch] = useState<string>('');
   const [status, setStatus] = useState<string>('');
-  const [sortBy, setSortBy] = useState<'id' | 'company' | 'salary' | 'status'>('id');
+  const [sortBy, setSortBy] = useState<'id' | 'company' | 'role' | 'salary' | 'status'>('id');
   const [order, setOrder] = useState<'asc' | 'desc'>('asc');
 
   // Loading & Error States
@@ -65,19 +65,30 @@ export const ApplicationsPage: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      const params: ApplicationQueryParams = {
-        page: viewMode === 'board' ? 1 : page,
-        limit: viewMode === 'board' ? 100 : limit,
-        sort_by: sortBy,
-        order,
-      };
-      if (search.trim()) params.search = search.trim();
-      if (status && viewMode === 'table') params.status = status;
+      if (viewMode === 'board') {
+        const allItems = await applicationsApi.getAllApplications({
+          search: search.trim() || undefined,
+          sort_by: sortBy,
+          order,
+        });
+        setApplications(allItems);
+        setTotal(allItems.length);
+        setTotalPages(1);
+      } else {
+        const params: ApplicationQueryParams = {
+          page,
+          limit,
+          sort_by: sortBy,
+          order,
+        };
+        if (search.trim()) params.search = search.trim();
+        if (status) params.status = status;
 
-      const res = await applicationsApi.getApplications(params);
-      setApplications(res.items);
-      setTotal(res.total);
-      setTotalPages(res.total_pages);
+        const res = await applicationsApi.getApplications(params);
+        setApplications(res.items);
+        setTotal(res.total);
+        setTotalPages(res.total_pages);
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to fetch applications.');
     } finally {
@@ -89,7 +100,7 @@ export const ApplicationsPage: React.FC = () => {
     fetchApplications();
   }, [fetchApplications]);
 
-  const handleSortChange = (column: 'id' | 'company' | 'salary' | 'status') => {
+  const handleSortChange = (column: 'id' | 'company' | 'role' | 'salary' | 'status') => {
     if (sortBy === column) {
       setOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
     } else {
@@ -99,10 +110,13 @@ export const ApplicationsPage: React.FC = () => {
     setPage(1);
   };
 
-  const handleSearchChange = (val: string) => {
-    setSearch(val);
-    setPage(1);
-  };
+  const handleSearchChange = useCallback((val: string) => {
+    setSearch((prev) => {
+      if (prev === val) return prev;
+      setPage(1);
+      return val;
+    });
+  }, []);
 
   const handleStatusChange = (val: string) => {
     setStatus(val);
@@ -117,6 +131,7 @@ export const ApplicationsPage: React.FC = () => {
         role: app.role,
         salary: app.salary,
         status: nextStatus,
+        job_description: app.job_description ?? null,
       });
       showSuccess('Status updated', `${app.company} moved to ${nextStatus}.`);
       fetchApplications();
@@ -133,13 +148,34 @@ export const ApplicationsPage: React.FC = () => {
         if (resumeFile) {
           await resumeApi.uploadApplicationResume(editingApp.id, resumeFile);
         }
-        showSuccess('Application updated', `Saved changes to ${formData.company}.`);
+        showSuccess(
+          'Application updated',
+          resumeFile
+            ? `Saved changes and new resume for ${formData.company}.`
+            : `Saved changes to ${formData.company}.`
+        );
       } else {
         const created = await applicationsApi.createApplication(formData);
         if (resumeFile && created.id) {
-          await resumeApi.uploadApplicationResume(created.id, resumeFile);
+          try {
+            await resumeApi.uploadApplicationResume(created.id, resumeFile);
+          } catch (uploadErr: any) {
+            setIsFormModalOpen(false);
+            setEditingApp(null);
+            fetchApplications();
+            showError(
+              'Resume upload failed',
+              `${formData.company} was created, but the PDF could not be uploaded: ${uploadErr.message || 'Invalid file.'}`
+            );
+            return;
+          }
         }
-        showSuccess('Application added', `Saved application and resume for ${formData.company}.`);
+        showSuccess(
+          'Application added',
+          resumeFile
+            ? `Saved application and resume for ${formData.company}.`
+            : `Saved application for ${formData.company}.`
+        );
       }
       setIsFormModalOpen(false);
       setEditingApp(null);

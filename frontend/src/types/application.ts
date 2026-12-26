@@ -39,6 +39,6 @@ export interface ApplicationQueryParams {
   status?: string;
   page?: number;
   limit?: number;
-  sort_by?: 'id' | 'company' | 'salary' | 'status';
+  sort_by?: 'id' | 'company' | 'role' | 'salary' | 'status';
   order?: 'asc' | 'desc';
 }

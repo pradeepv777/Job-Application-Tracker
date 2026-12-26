@@ -1,5 +1,4 @@
 alembic==1.19.0
-pytest==8.3.5
 httpx==0.28.1
 annotated-types==0.8.0
 anyio==4.14.2
@@ -21,7 +20,6 @@ limits==5.8.0
 Mako==1.4.1
 MarkupSafe==3.0.3
 packaging==26.3
-passlib==1.7.4
 psycopg==3.3.4
 psycopg-binary==3.3.4
 pyasn1==0.6.4

@@ -2,7 +2,7 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
-from sqlalchemy import func, case
+from sqlalchemy import func, case, and_
 
 from app.database import get_db
 from app.auth.dependencies import get_current_user
@@ -63,7 +63,13 @@ def get_analytics(
             ).label("completed"),
             func.sum(
                 case(
-                    (models.Interview.date >= today, 1),
+                    (
+                        and_(
+                            models.Interview.result == "Scheduled",
+                            models.Interview.date >= today,
+                        ),
+                        1,
+                    ),
                     else_=0
                 )
             ).label("upcoming"),

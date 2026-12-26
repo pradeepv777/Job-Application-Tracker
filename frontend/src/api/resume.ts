@@ -4,7 +4,8 @@ import { ResumeMetadata, ResumeUploadResponse } from '../types/resume';
 export const getResumeDisplayName = (resumePath?: string | null): string => {
   if (!resumePath) return '';
   const parts = resumePath.split(/[/\\]/);
-  return parts[parts.length - 1] || resumePath;
+  const last = parts[parts.length - 1] || resumePath;
+  return last.replace(/^[0-9a-f]{8}_/, '');
 };
 
 export interface AtsMatchResult {

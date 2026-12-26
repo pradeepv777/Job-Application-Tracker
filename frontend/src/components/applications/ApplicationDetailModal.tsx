@@ -64,15 +64,21 @@ export const ApplicationDetailModal: React.FC<ApplicationDetailModalProps> = ({
 
   const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file || !app) return;
     if (file.type !== 'application/pdf') {
       showError('Invalid file', 'Only PDF files are allowed.');
       return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      showError('File too large', 'Resume must be 5 MB or smaller.');
+      return;
+    }
     setIsResumeBusy(true);
     try {
       const res = await resumeApi.uploadApplicationResume(app.id, file);
-      setApp({ ...app, resume_path: res.filename });
+      setApp({ ...app, resume_path: res.resume_path || res.filename });
+      setAtsResult(null);
       showSuccess('Resume uploaded', `Attached ${file.name} to ${app.company}.`);
     } catch (err: any) {
       showError('Upload failed', err.message || 'Could not upload resume.');

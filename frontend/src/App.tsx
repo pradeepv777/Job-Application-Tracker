@@ -5,8 +5,6 @@ import { CurrencyProvider } from './context/CurrencyContext';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import { AppRoutes } from './routes/AppRoutes';
-import './styles/base.css';
-import './styles/components.css';
 
 export const App: React.FC = () => {
   return (

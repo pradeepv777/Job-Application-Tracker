@@ -6,6 +6,7 @@ import { ArrowUpDown, ArrowUp, ArrowDown, Eye, Edit2, Trash2, ChevronLeft, Chevr
 import { resumeApi, getResumeDisplayName } from '../../api/resume';
 import { ResumePreviewModal } from './ResumePreviewModal';
 import { useCurrency } from '../../context/CurrencyContext';
+import { useToast } from '../../context/ToastContext';
 
 interface ApplicationTableProps {
   applications: ApplicationRead[];
@@ -16,7 +17,7 @@ interface ApplicationTableProps {
   sortBy?: string;
   order?: 'asc' | 'desc';
   onPageChange: (newPage: number) => void;
-  onSortChange: (column: 'id' | 'company' | 'salary' | 'status') => void;
+  onSortChange: (column: 'id' | 'company' | 'role' | 'salary' | 'status') => void;
   onView: (app: ApplicationRead) => void;
   onEdit: (app: ApplicationRead) => void;
   onDelete: (app: ApplicationRead) => void;
@@ -38,8 +39,20 @@ export const ApplicationTable: React.FC<ApplicationTableProps> = ({
 }) => {
   const [previewApp, setPreviewApp] = useState<ApplicationRead | null>(null);
   const { formatCurrency } = useCurrency();
+  const { showError } = useToast();
 
-  const renderSortIcon = (column: 'id' | 'company' | 'salary' | 'status') => {
+  const handleDownload = async (app: ApplicationRead) => {
+    try {
+      await resumeApi.downloadApplicationResume(
+        app.id,
+        getResumeDisplayName(app.resume_path) || `${app.company}_resume.pdf`
+      );
+    } catch (err: any) {
+      showError('Download failed', err.message || 'Could not download resume.');
+    }
+  };
+
+  const renderSortIcon = (column: 'id' | 'company' | 'role' | 'salary' | 'status') => {
     if (sortBy !== column) {
       return <ArrowUpDown size={14} style={{ opacity: 0.4, marginLeft: '4px' }} />;
     }
@@ -73,7 +86,14 @@ export const ApplicationTable: React.FC<ApplicationTableProps> = ({
                   Company {renderSortIcon('company')}
                 </div>
               </th>
-              <th>Role</th>
+              <th
+                className="sortable"
+                onClick={() => onSortChange('role')}
+              >
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  Role {renderSortIcon('role')}
+                </div>
+              </th>
               <th
                 className="sortable"
                 onClick={() => onSortChange('salary')}
@@ -125,12 +145,7 @@ export const ApplicationTable: React.FC<ApplicationTableProps> = ({
                         type="button"
                         className="btn-icon btn-ghost"
                         style={{ width: '28px', height: '28px' }}
-                        onClick={() =>
-                          resumeApi.downloadApplicationResume(
-                            app.id,
-                            getResumeDisplayName(app.resume_path) || `${app.company}_resume.pdf`
-                          )
-                        }
+                        onClick={() => handleDownload(app)}
                         title={`Download ${getResumeDisplayName(app.resume_path)}`}
                         aria-label="Download resume"
                       >
